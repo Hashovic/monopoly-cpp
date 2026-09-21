@@ -1,5 +1,5 @@
 #pragma once
-#include "Card.h"
+#include "Cards/Property.h"
 #include <vector>
 #define TOTAL_SPACES 36
 
@@ -10,7 +10,7 @@ public:
 	void move(int spaces);
 	int getLocation();
 
-	void transferCard(std::vector<Card*> cards, Player *otherPlayer);
+	void transferCard(std::vector<Property*> cards, Player *otherPlayer);
 
 	int getNet(); // balance with all sellable assets (for bankruptcy check)
 

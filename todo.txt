@@ -1,0 +1,21 @@
+Card
+	> Property
+	> Action
+
+
+Types of board locations:
+	> Named Properties
+	> Utilities
+	> Railroads
+	> Taxes
+	> Go Space
+	> Free Parking
+	> Jail Space + Visiting
+	> Go To Jail space
+	> Community Chest => Can make a list of actions, randomly sort it and then choose one
+		> Can add funny info
+		> Would need a new class for every type of community chest card:
+			> One for giving money
+			> One for taking money
+			> One for taking per house/hotel
+			> One for having a birthday

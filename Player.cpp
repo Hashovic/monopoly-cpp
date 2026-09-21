@@ -11,7 +11,7 @@ int Player::getLocation(){
 	return location;
 }
 
-void Player::transferCard(std::vector<Card*> cards, Player *otherPlayer){
+void Player::transferCard(std::vector<Property*> cards, Player *otherPlayer){
 }
 
 int Player::getNet(){

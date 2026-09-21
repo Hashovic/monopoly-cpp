@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Card.h"
+#include "Cards/Property.h"
 #include <array>
 
 class Player;
@@ -13,5 +13,5 @@ public:
 
 	void move(int spaces, Player *player);
 
-	std::array<Card, 36> cards; // actual cards
+	std::array<Property, 36> cards; // actual cards
 };

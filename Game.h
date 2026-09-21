@@ -1,6 +1,6 @@
 #pragma once
-#import "Board.h"
-#import "Player.h"
+#include "Board.h"
+#include "Player.h"
 
 class Game {
 public:
