@@ -1,6 +1,7 @@
 #pragma once
 #include "Card.h"
 #include <vector>
+#define TOTAL_SPACES 36
 
 class Player {
 public:
@@ -11,7 +12,10 @@ public:
 
 	void transferCard(std::vector<Card*> cards, Player *otherPlayer);
 
-	int getNet(); // balance with all sellable assets (for bankruptcy)
+	int getNet(); // balance with all sellable assets (for bankruptcy check)
+
+	bool isBankrupt();
+	void makeBankrupt();
 
 	int getBalance();
 	void addMoney(int amount);
@@ -20,4 +24,5 @@ public:
 private:
 	int balance;
 	int location;
+	bool bankrupt = false;
 };

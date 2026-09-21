@@ -1,13 +1,14 @@
 #include <iostream>
-#include <string>
+#include "Game.h"
 
 int main(){
-	std::string name;
+	Game game;
+	
+	while (!game.isOver()){
+		game.update();
+	}
 
-	std::cout << "What is your name: ";
-	std::cin >> name;
-
-	std::cout << "Hello Mr. " << name << std::endl;
+	std::cout << "Game Over!";
 
 	return 0;
 }
