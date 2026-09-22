@@ -1,7 +1,7 @@
 #include "FreeSpace.h"
 
-FreeSpace::FreeSpace(std::string name, int boardLocation):
-	Card(name, boardLocation){}
+FreeSpace::FreeSpace(std::string name):
+	Card(name){}
 
 
 void FreeSpace::resolve(Player *player){

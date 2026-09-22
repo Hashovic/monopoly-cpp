@@ -10,11 +10,10 @@ class Player;
 
 class GoJail: public Card {
 public:
-	GoJail(std::string name, int boardLocation);
+	GoJail(std::string name);
 
 	std::string name;
-	int boardLocation;
 
-	virtual void resolve(Player* player) = 0;
+	void resolve(Player* player) override;
 };
 

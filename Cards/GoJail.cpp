@@ -1,7 +1,7 @@
 #include "GoJail.h"
 
-GoJail::GoJail(std::string name, int boardLocation):
-	Card(name, boardLocation){}
+GoJail::GoJail(std::string name):
+	Card(name){}
 
 
 void GoJail::resolve(Player *player){

@@ -12,25 +12,24 @@ class Property: public Card {
 public:
 	Property(
 		std::string name,
-		int boardLocation,
 		int colorSetId,
 		int price,
 		int pricePerHouse,
-		int mortgageValue,
 		std::array<int, MAX_HOUSES> rent
 	);
 
 	std::string name;
 	int colorSetId;
-	int boardLocation;
 	int price; // price to purchase
 	int pricePerHouse; // sell house value is half pricePerHouse
-	int mortgageValue; // unmortgage value is just 1.1 * mortgageValue
 
 	std::array<int, MAX_HOUSES> rent; // index 0 = 0 house, 1 = 1 house,...
 	
 	void addHouse();
 	void removeHouse();
+
+	int getMortgageValue();
+	int getUnmortgageValue();
 
 	void mortgage();
 	void unmortgage();

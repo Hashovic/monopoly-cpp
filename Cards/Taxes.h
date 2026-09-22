@@ -4,19 +4,16 @@
 
 #include "Card.h"
 
-#define MAX_HOUSES 5
-
 class Player;
 
 class Taxes: public Card {
 public:
-	Taxes(std::string name, int boardLocation, int taxAmount);
+	Taxes(std::string name, int taxAmount);
 
 	std::string name;
-	int boardLocation;
 	
 	int taxAmount;
 
-	virtual void resolve(Player* player) = 0;
+	void resolve(Player* player) override;
 };
 

@@ -12,18 +12,17 @@ class Utility: public Card {
 public:
 	Utility(
 		std::string name,
-		int boardLocation,
 		int price,
-		int mortgageValue,
 		std::array<int, NUM_UTIL> multiplier
 	);
 
 	std::string name;
-	int boardLocation;
 	int price;
-	int mortgageValue;
 
 	std::array<int, NUM_UTIL> multiplier; //the multiplier based on number owned
+
+	int getMortgageValue();
+	int getUnmortgageValue();
 
 	void mortgage();
 	void unmortgage();

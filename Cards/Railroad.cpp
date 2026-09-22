@@ -3,14 +3,12 @@
 
 Railroad::Railroad(
 	std::string name,
-	int boardLocation,
 	int price,
-	int mortgageValue,
 	std::array<int, NUM_RAILROADS> rent
 ):
-	Card(name, boardLocation),
-	boardLocation(boardLocation),
+	Card(name),
 	price(price),
-	mortgageValue(mortgageValue),
+	mortgageValue(price / 2),
+	unmortgageValue()
 	rent(rent)
 {}

@@ -4,17 +4,14 @@
 
 #include "Card.h"
 
-#define MAX_HOUSES 5
-
 class Player;
 
 class Community: public Card {
 public:
-	Community(std::string name, int boardLocation);
+	Community(std::string name);
 
 	std::string name;
-	int boardLocation;
 
-	virtual void resolve(Player* player) = 0;
+	void resolve(Player* player) override;
 };
 

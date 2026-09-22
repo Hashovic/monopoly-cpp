@@ -3,18 +3,17 @@
 
 Property::Property(
 	std::string name,
-	int boardLocation,
 	int colorSetId,
 	int price,
-	int pricePerHouse,
 	int mortgageValue,
+	int pricePerHouse,
 	std::array<int, MAX_HOUSES> rent
 ):
-	Card(name, boardLocation),
+	Card(name),
 	colorSetId(colorSetId),
 	price(price),
-	pricePerHouse(pricePerHouse),
 	mortgageValue(mortgageValue),
+	pricePerHouse(pricePerHouse),
 	rent(rent)
 {}
 
