@@ -10,7 +10,15 @@ class Player;
 
 class Property: public Card {
 public:
-	Property(std::string name, int boardLocation, int colorSetId, int price, int pricePerHouse, int mortgageValue, std::array<int, 5> rent);
+	Property(
+		std::string name,
+		int boardLocation,
+		int colorSetId,
+		int price,
+		int pricePerHouse,
+		int mortgageValue,
+		std::array<int, MAX_HOUSES> rent
+	);
 
 	std::string name;
 	int colorSetId;
@@ -27,6 +35,7 @@ public:
 	void mortgage();
 	void unmortgage();
 
+	Player* whoOwnsMe();
 	void changeOwnershipTo(Player *player);
 
 	void resolve(Player *player) override;

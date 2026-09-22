@@ -8,13 +8,13 @@
 
 class Player;
 
-class Action: public Card {
+class Community: public Card {
 public:
-	Action(std::string name, int boardLocation);
+	Community(std::string name, int boardLocation);
 
 	std::string name;
 	int boardLocation;
 
-	void resolve(Player *player) override;
+	virtual void resolve(Player* player) = 0;
 };
 

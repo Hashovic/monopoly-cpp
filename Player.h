@@ -17,6 +17,10 @@ public:
 	bool isBankrupt();
 	void makeBankrupt();
 
+	void goToJail();
+	bool isInJail();
+	void leaveJail();
+
 	int getBalance();
 	void addMoney(int amount);
 	void removeMoney(int amount);
@@ -24,5 +28,6 @@ public:
 private:
 	int balance;
 	int location;
+	bool inJail = false;
 	bool bankrupt = false;
 };

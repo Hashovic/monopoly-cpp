@@ -1,8 +1,21 @@
 #include "Property.h"
 #include "../Player.h"
 
-Property::Property(std::string name, int boardLocation, int colorSetId, int price, int pricePerHouse, int mortgageValue, std::array<int, 5> rent):
-	Card(name, boardLocation), colorSetId(colorSetId), price(price), pricePerHouse(pricePerHouse), mortgageValue(mortgageValue), rent(rent)
+Property::Property(
+	std::string name,
+	int boardLocation,
+	int colorSetId,
+	int price,
+	int pricePerHouse,
+	int mortgageValue,
+	std::array<int, MAX_HOUSES> rent
+):
+	Card(name, boardLocation),
+	colorSetId(colorSetId),
+	price(price),
+	pricePerHouse(pricePerHouse),
+	mortgageValue(mortgageValue),
+	rent(rent)
 {}
 
 void Property::addHouse(){
@@ -37,6 +50,10 @@ void Property::changeOwnershipTo(Player *player){
 	owner = player;
 }
 
-void Property::resolve(){
+Player* Property::whoOwnsMe(){
+	return owner;
+}
+
+void Property::resolve(Player *player){
 	return;
 }

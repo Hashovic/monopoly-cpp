@@ -6,6 +6,7 @@ class Game {
 public:
 	Game();
 
+	void setup();
 	void update();
 	bool isOver();
 

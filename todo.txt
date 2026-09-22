@@ -3,19 +3,24 @@ Card
 	> Action
 
 
+^ = added (not yet functional)
+
 Types of board locations:
-	> Named Properties
-	> Utilities
-	> Railroads
-	> Taxes
-	> Go Space
-	> Free Parking
-	> Jail Space + Visiting
-	> Go To Jail space
-	> Community Chest => Can make a list of actions, randomly sort it and then choose one
-		> Can add funny info
+	> Named Properties ^
+	> Utilities ^
+	> Railroads ^
+	> Taxes ^
+	> Go Space (can be same as free parking space; game logic can deal with adding money) ^
+		> Need to add logic to give money whenever crossing Go (not just landing on it)
+	> Free Parking ^
+	> Jail Space + Visiting (can also be same as free space; inJail deals with jail stuff) ^
+	> "Go To Jail" space ^
+	> Community Chest => Can make a list of actions, randomly sort it and then choose one (would need to be a different class) ^
+		> Can add funny info messages
 		> Would need a new class for every type of community chest card:
-			> One for giving money
-			> One for taking money
-			> One for taking per house/hotel
-			> One for having a birthday
+			> One for giving money (communityGive) ^
+			> One for taking money (communityTake) ^
+			> One for taking per house/hotel (communityPerHouse) ^
+			> One for having a birthday (communityFromEach) ^
+			> One for giving everyone else (communityToEach) ^
+

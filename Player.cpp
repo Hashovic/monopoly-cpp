@@ -26,6 +26,18 @@ void Player::makeBankrupt(){
 	bankrupt = true;
 }
 
+void Player::goToJail(){
+	inJail = true;
+}
+
+void Player::leaveJail(){
+	inJail = false;
+}
+
+bool Player::isInJail(){
+	return inJail;
+}
+
 int Player::getBalance(){
 	return balance;
 }
