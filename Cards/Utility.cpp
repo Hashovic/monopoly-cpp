@@ -4,11 +4,13 @@
 Utility::Utility(
 	std::string name,
 	int price,
-	int mortgageValue,
 	std::array<int, NUM_UTIL> multiplier
 ):
 	Card(name),
 	price(price),
-	mortgageValue(mortgageValue),
 	multiplier(multiplier)
 {}
+
+void Utility::resolve(Player *player){
+	return;
+}

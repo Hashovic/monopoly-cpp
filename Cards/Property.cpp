@@ -5,14 +5,12 @@ Property::Property(
 	std::string name,
 	int colorSetId,
 	int price,
-	int mortgageValue,
 	int pricePerHouse,
 	std::array<int, MAX_HOUSES> rent
 ):
 	Card(name),
 	colorSetId(colorSetId),
 	price(price),
-	mortgageValue(mortgageValue),
 	pricePerHouse(pricePerHouse),
 	rent(rent)
 {}
@@ -31,16 +29,24 @@ void Property::removeHouse(){
 	}
 }
 
+int Property::getMortgageValue(){
+	return price/2;
+}
+
+int Property::getUnmortgageValue(){
+	return 1.1*price/2;
+}
+
 void Property::mortgage(){
 	if(!isMortgaged){
-		owner->addMoney(mortgageValue);
+		owner->addMoney(getMortgageValue());
 		isMortgaged = true;
 	}
 }
 
 void Property::unmortgage(){
 	if(isMortgaged){
-		owner->removeMoney(1.1*mortgageValue);
+		owner->removeMoney(getUnmortgageValue());
 		isMortgaged = false;
 	}
 }

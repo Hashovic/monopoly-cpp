@@ -8,7 +8,9 @@ Railroad::Railroad(
 ):
 	Card(name),
 	price(price),
-	mortgageValue(price / 2),
-	unmortgageValue()
 	rent(rent)
 {}
+
+void Railroad::resolve(Player *player){
+	return;
+}

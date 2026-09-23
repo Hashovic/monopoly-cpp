@@ -8,9 +8,12 @@
 #include "Cards/Utility.h"
 #include "Player.h"
 #include <memory>
+#include <array>
 
-Board::Board():
-	cards {
+Board::Board(){}
+
+void Board::setup(){
+	cards = {
 		std::make_unique<FreeSpace>("Go"),
 		std::make_unique<Property>("Card 01:0", 0, 100, 50, std::array{10, 20, 30, 40, 50}),
 		std::make_unique<Community>("Community Chest"),
@@ -51,8 +54,8 @@ Board::Board():
 		std::make_unique<Property>("Card 21:7", 7, 100, 50, std::array{10, 20, 30, 40, 50}),
 		std::make_unique<Taxes>("Tax 100", 100),
 		std::make_unique<Property>("Card 22:7", 7, 100, 50, std::array{10, 20, 30, 40, 50}),
-	}
-{}
+	};
+}
 
 void Board::addMoney(int amount, Player *player){
 	player->addMoney(amount);

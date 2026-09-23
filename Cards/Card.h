@@ -11,5 +11,7 @@ public:
 	std::string name;
 
 	virtual void resolve(Player* player) = 0;
+
+	virtual ~Card() = default;
 };
 
