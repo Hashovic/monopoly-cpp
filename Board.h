@@ -18,5 +18,5 @@ public:
 
 	void move(int spaces, Player *player);
 
-	std::array<std::unique_ptr<Card>, 40> cards; // actual cards
+	std::array<std::unique_ptr<Card>, NUM_CARDS> cards; // actual cards
 };

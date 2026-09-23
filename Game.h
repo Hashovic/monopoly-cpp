@@ -1,6 +1,9 @@
 #pragma once
 #include "Board.h"
 #include "Player.h"
+#include <array>
+
+#define NUM_PLAYERS 4
 
 class Game {
 public:
@@ -12,6 +15,6 @@ public:
 
 private:
 	Board board;
-	Player player1;
-	Player player2;
+	std::array<Player, NUM_PLAYERS> players;
+	int turn = 0;
 };

@@ -66,5 +66,8 @@ void Board::removeMoney(int amount, Player *player){
 }
 
 void Board::move(int spaces, Player *player){
-	player->move(spaces);
+	int loc = player->getLocation();
+	loc += spaces;
+	loc %= NUM_CARDS;
+	player->moveTo(loc);
 }

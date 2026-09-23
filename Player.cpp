@@ -1,10 +1,9 @@
 #include "Player.h"
 
-Player::Player(int bal, int loc): balance(bal), location(loc) {}
+Player::Player(std::string name, int bal, int loc): name(name), balance(bal), location(loc) {}
 
-void Player::move(int spaces){
-	location += spaces;
-	location %= 36;
+void Player::moveTo(int space){
+	location = space;
 }
 
 int Player::getLocation(){
@@ -12,6 +11,7 @@ int Player::getLocation(){
 }
 
 void Player::transferCard(std::vector<Property*> cards, Player *otherPlayer){
+	return;
 }
 
 int Player::getNet(){

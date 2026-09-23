@@ -4,7 +4,14 @@
 
 int getRandomInt(int min, int max);
 
-Game::Game(){
+Game::Game()
+	:players{
+		Player("Player 01"),
+		Player("Player 02"),
+		Player("Player 03"),
+		Player("Player 04")
+	}
+{
 	setup();
 }
 
@@ -18,7 +25,7 @@ void Game::update(){
 	std::string choice;
 	int dice1, dice2;
 
-	std::cout << "\nRoll the dice (Press Enter): ";
+	std::cout << "\nRoll the dice " << players[turn % NUM_PLAYERS].name <<" (Press Enter): ";
 	std::getline(std::cin, choice);
 
 	dice1 = getRandomInt(1, 6);
@@ -26,17 +33,22 @@ void Game::update(){
 
 	std::cout << "You got " << dice1 << " and " << dice2 << std::endl;
 
+	board.move(dice1+dice2, &players[0]);
+	turn++;
+
 	return;
 }
+
 bool Game::isOver(){
 	return false;
 }
 
 int getRandomInt(int min, int max){
 	// https://en.cppreference.com/cpp/numeric/random/uniform_int_distribution
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    std::uniform_int_distribution<> distrib(min, max);
+	// static allows it to persist for subsequent calls (gets rid of minor overhead of constantly instantiating a generator)
+	static std::random_device rd;
+	static std::mt19937 gen(rd());
+    std::uniform_int_distribution<int> distrib(min, max);
 
 	return distrib(gen);
 }

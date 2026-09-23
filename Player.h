@@ -1,13 +1,14 @@
 #pragma once
 #include "Cards/Property.h"
+#include <string>
 #include <vector>
-#define TOTAL_SPACES 36
 
 class Player {
 public:
-	Player(int bal=1500, int loc=0);
+	Player(std::string name, int bal=1500, int loc=0);
 
-	void move(int spaces);
+	std::string name;
+	void moveTo(int space);
 	int getLocation();
 
 	void transferCard(std::vector<Property*> cards, Player *otherPlayer);
