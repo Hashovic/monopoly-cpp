@@ -3,8 +3,6 @@
 
 #include "CommunityItem.h"
 
-#define MAX_HOUSES 5
-
 class Player;
 
 class CommunityPerHouse: public CommunityItem {
@@ -16,6 +14,6 @@ public:
 
 	std::string makeDescription() override;
 
-	void resolve(Player* player) override;
+	void resolve(Player* player, Game* game) override;
 };
 

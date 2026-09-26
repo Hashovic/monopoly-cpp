@@ -2,8 +2,7 @@
 #include "Board.h"
 #include "Player.h"
 #include <array>
-
-#define NUM_PLAYERS 4
+#include "Constants.h"
 
 class Game {
 public:
@@ -12,9 +11,13 @@ public:
 	void setup();
 	void update();
 	bool isOver();
+	std::array<Player, NUM_PLAYERS> players;
+
+	Board& getBoard();
+
+	int getTurn();
 
 private:
 	Board board;
-	std::array<Player, NUM_PLAYERS> players;
 	int turn = 0;
 };

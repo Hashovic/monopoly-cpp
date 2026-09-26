@@ -1,8 +1,10 @@
 #pragma once
 #include <string>
 #include <array>
+#include "../Constants.h"
 
 class Player;
+class Game;
 
 class Card {
 public:
@@ -10,7 +12,7 @@ public:
 
 	std::string name;
 
-	virtual void resolve(Player* player) = 0;
+	virtual void resolve(Player* player, Game* game) = 0;
 
 	virtual ~Card() = default;
 };

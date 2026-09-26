@@ -24,8 +24,12 @@ void Game::setup(){
 void Game::update(){
 	std::string choice;
 	int dice1, dice2;
+	int loc;
 
-	std::cout << "\nRoll the dice " << players[turn % NUM_PLAYERS].name <<" (Press Enter): ";
+	// Reference; Kind of like a pointer but references the actual object so no need for ->
+	Player& curPlayer = players[turn % NUM_PLAYERS];
+
+	std::cout << "\nRoll the dice " << curPlayer.name <<" (Press Enter): ";
 	std::getline(std::cin, choice);
 
 	dice1 = getRandomInt(1, 6);
@@ -33,7 +37,14 @@ void Game::update(){
 
 	std::cout << "You got " << dice1 << " and " << dice2 << std::endl;
 
-	board.move(dice1+dice2, &players[0]);
+	board.move(dice1+dice2, &curPlayer);
+
+	loc = curPlayer.getLocation();
+
+	std::cout << "You are now at position: " << loc << "\n";
+
+	board.resolve(loc, &curPlayer, this);
+	
 	turn++;
 
 	return;
@@ -41,6 +52,14 @@ void Game::update(){
 
 bool Game::isOver(){
 	return false;
+}
+
+int Game::getTurn(){
+	return turn;
+}
+
+Board& Game::getBoard() {
+	return board;
 }
 
 int getRandomInt(int min, int max){

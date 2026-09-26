@@ -8,6 +8,6 @@ std::string CommunityPerHouse::makeDescription(){
 	return "H";
 }
 
-void CommunityPerHouse::resolve(Player *player){
+void CommunityPerHouse::resolve(Player *player, Game *game){
 	return;
 }

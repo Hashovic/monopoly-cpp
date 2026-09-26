@@ -24,7 +24,7 @@ void Board::setup(){
 		std::make_unique<Community>("Chance"),
 		std::make_unique<Property>("Card 04:1", 1, 100, 50, std::array{10, 20, 30, 40, 50}),
 		std::make_unique<Property>("Card 05:1", 1, 100, 50, std::array{10, 20, 30, 40, 50}),
-		std::make_unique<FreeSpace>("Jail/Visiting"),
+		std::make_unique<FreeSpace>(jailVisitingName),
 		std::make_unique<Property>("Card 06:2", 2, 100, 50, std::array{10, 20, 30, 40, 50}),
 		std::make_unique<Utility>("Utility 01", 150, std::array{4, 10}),
 		std::make_unique<Property>("Card 07:2", 2, 100, 50, std::array{10, 20, 30, 40, 50}),
@@ -55,6 +55,38 @@ void Board::setup(){
 		std::make_unique<Taxes>("Tax 100", 100),
 		std::make_unique<Property>("Card 22:7", 7, 100, 50, std::array{10, 20, 30, 40, 50}),
 	};
+
+	/*
+	 * Here the declaration inside of the if statement checks all the cards for the GoJail Card
+	 * (only one exists) and assigns it to a variable goJailCard. A freespace for visiting jail
+	 * is then assigned to the goJailCard by finding the freeSpace with the name of the visiting
+	 * jail card.
+	 *
+	 * DYNAMIC_CAST: https://www.geeksforgeeks.org/cpp/dynamic-_cast-in-cpp/
+	 *
+	 * std::unique_ptr get method returns a pointer to the object(or null)
+	 *
+	 * */
+
+	GoJail* goJailCard;
+
+	for(std::unique_ptr<Card> &card: cards){
+		goJailCard = dynamic_cast<GoJail*>(card.get());
+		if(goJailCard) break;
+	}
+
+	for(int i = 0; i < cards.size(); i++){
+		// Checks whether card is a pointer to a FreeSpace Card
+		FreeSpace* freeSpace = dynamic_cast<FreeSpace*>(cards[i].get());
+
+		// Is it not nullptr?
+		if(!freeSpace){
+			// Does it have the jailVisitingName?
+			if(freeSpace->name == jailVisitingName){
+				goJailCard->setJailSpace(i);
+			}
+		}
+	}
 }
 
 void Board::addMoney(int amount, Player *player){
@@ -70,4 +102,8 @@ void Board::move(int spaces, Player *player){
 	loc += spaces;
 	loc %= NUM_CARDS;
 	player->moveTo(loc);
+}
+
+void Board::resolve(int pos, Player *player, Game *game){
+	cards[pos]->resolve(player, game);
 }

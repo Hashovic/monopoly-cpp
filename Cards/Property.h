@@ -4,8 +4,6 @@
 
 #include "Card.h"
 
-#define MAX_HOUSES 5
-
 class Player;
 
 class Property: public Card {
@@ -37,7 +35,7 @@ public:
 	Player* whoOwnsMe();
 	void changeOwnershipTo(Player *player);
 
-	void resolve(Player *player) override;
+	void resolve(Player* player, Game* game) override;
 
 private:
 	Player *owner = nullptr;

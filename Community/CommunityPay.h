@@ -3,19 +3,17 @@
 
 #include "CommunityItem.h"
 
-#define MAX_HOUSES 5
-
 class Player;
 
-class CommunityTake: public CommunityItem {
+class CommunityPay: public CommunityItem {
 public:
-	CommunityTake(std::string title, int amount);
+	CommunityPay(std::string title, int amount);
 
 	std::string title;
 	int amount;
 
 	std::string makeDescription() override;
 
-	void resolve(Player* player) override;
+	void resolve(Player* player, Game* game) override;
 };
 

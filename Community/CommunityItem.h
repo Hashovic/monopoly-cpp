@@ -1,9 +1,10 @@
 #pragma once
 #include <string>
 
-#define MAX_HOUSES 5
+#include "../Constants.h"
 
 class Player;
+class Game;
 
 class CommunityItem {
 public:
@@ -13,6 +14,6 @@ public:
 
 	virtual std::string makeDescription();
 
-	virtual void resolve(Player* player) = 0;
+	virtual void resolve(Player* player, Game* game) = 0;
 };
 

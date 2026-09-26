@@ -12,6 +12,6 @@ public:
 
 	std::string name;
 
-	void resolve(Player* player) override;
+	void resolve(Player* player, Game* game) override;
 };
 

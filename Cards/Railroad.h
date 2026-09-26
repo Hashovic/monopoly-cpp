@@ -27,7 +27,7 @@ public:
 	void mortgage();
 	void unmortgage();
 
-	void resolve(Player *player) override;
+	void resolve(Player* player, Game* game) override;
 private:
 	Player *owner = nullptr;
 	bool isMortgaged = false;

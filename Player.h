@@ -12,6 +12,7 @@ public:
 	int getLocation();
 
 	void transferCard(std::vector<Property*> cards, Player *otherPlayer);
+	void giveMoneyTo(int amount, Player &otherPlayer);
 
 	int getNet(); // balance with all sellable assets (for bankruptcy check)
 
@@ -25,6 +26,7 @@ public:
 	int getBalance();
 	void addMoney(int amount);
 	void removeMoney(int amount);
+
 
 private:
 	int balance;

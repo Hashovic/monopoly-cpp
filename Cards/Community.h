@@ -1,8 +1,11 @@
 #pragma once
+#include <memory>
 #include <string>
 #include <array>
+#include "../Community/CommunityItem.h"
 
 #include "Card.h"
+#include "../Constants.h"
 
 class Player;
 
@@ -12,6 +15,13 @@ public:
 
 	std::string name;
 
-	void resolve(Player* player) override;
+	void setup();
+
+
+	std::array<std::unique_ptr<CommunityItem>, NUM_COMMUNITY> communityChest;
+
+	void resolve(Player* player, Game* game) override;
+private:
+	int deckPointer;
 };
 

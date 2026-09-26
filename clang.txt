@@ -1,0 +1,14 @@
+clang++ -std=c++20 \
+main.cpp \
+Player.cpp \
+Game.cpp \
+Board.cpp \
+Cards/Card.cpp \
+Cards/Community.cpp \
+Cards/FreeSpace.cpp \
+Cards/GoJail.cpp \
+Cards/Property.cpp \
+Cards/Railroad.cpp \
+Cards/Taxes.cpp \
+Cards/Utility.cpp \
+-o monopoly

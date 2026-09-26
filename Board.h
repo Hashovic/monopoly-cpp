@@ -2,9 +2,10 @@
 
 #include <array>
 #include <memory>
+#include <string>
 #include "Cards/Card.h"
+#include "Constants.h"
 
-#define NUM_CARDS 40
 
 class Player;
 
@@ -19,4 +20,8 @@ public:
 	void move(int spaces, Player *player);
 
 	std::array<std::unique_ptr<Card>, NUM_CARDS> cards; // actual cards
+	
+	void resolve(int position, Player* player, Game* game);
+private:
+	std::string jailVisitingName = "Jail/Visiting";
 };

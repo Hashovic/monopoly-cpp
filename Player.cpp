@@ -14,6 +14,11 @@ void Player::transferCard(std::vector<Property*> cards, Player *otherPlayer){
 	return;
 }
 
+void Player::giveMoneyTo(int amount, Player &otherPlayer){
+	this->removeMoney(amount);
+	otherPlayer.addMoney(amount);
+}
+
 int Player::getNet(){
 	return 0;
 }
