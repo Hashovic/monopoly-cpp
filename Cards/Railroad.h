@@ -24,6 +24,8 @@ public:
 	int getMortgageValue();
 	int getUnmortgageValue();
 
+	Player* whoOwnsMe();
+
 	void mortgage();
 	void unmortgage();
 

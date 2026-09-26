@@ -4,3 +4,5 @@ constexpr int NUM_PLAYERS = 4;
 constexpr int MAX_HOUSES =  5;
 constexpr int NUM_CARDS = 40;
 constexpr int NUM_COMMUNITY = 32;
+constexpr int NUM_COLOR_SETS = 8;
+constexpr int NUM_UTIL = 2;

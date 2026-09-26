@@ -2,6 +2,8 @@
 #include <array>
 #include <iostream>
 #include "../Player.h"
+#include "../Board.h"
+#include "../Game.h"
 
 Utility::Utility(
 	std::string name,
@@ -12,6 +14,10 @@ Utility::Utility(
 	price(price),
 	multiplier(multiplier)
 {}
+
+Player* Utility::whoOwnsMe(){
+	return owner;
+}
 
 void Utility::resolve(Player *player, Game *game){
 	if(!owner){
@@ -40,8 +46,18 @@ void Utility::resolve(Player *player, Game *game){
 			std::cout << "This railroad has been mortgaged.\n";
 		}
 		else {
-			// CHECK OTHER UTILITY
-			// CHARGE BASED ON MULTIPLIER 
+			// Landed on opponent railroad
+			Board &board = game->getBoard();
+
+			std::vector<Utility*>& utils = board.getUtilities();
+
+			int numUtils = 0;
+
+			for(Utility* utilPtr : utils){
+				if (owner == utilPtr->whoOwnsMe()) numUtils++;
+
+				player->giveMoneyTo(multiplier[numUtils-1], *owner);
+			} 
 		}
 	}
 	return;

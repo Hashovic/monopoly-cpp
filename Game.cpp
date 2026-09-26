@@ -35,9 +35,11 @@ void Game::update(){
 	dice1 = getRandomInt(1, 6);
 	dice2 = getRandomInt(1, 6);
 
+	latestDiceRoll = dice1 + dice2;
+
 	std::cout << "You got " << dice1 << " and " << dice2 << std::endl;
 
-	board.move(dice1+dice2, &curPlayer);
+	board.move(latestDiceRoll, &curPlayer);
 
 	loc = curPlayer.getLocation();
 

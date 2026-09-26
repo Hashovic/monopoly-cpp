@@ -1,9 +1,13 @@
 #pragma once
 
 #include <array>
+#include <vector>
 #include <memory>
 #include <string>
 #include "Cards/Card.h"
+#include "Cards/Property.h"
+#include "Cards/Railroad.h"
+#include "Cards/Utility.h"
 #include "Constants.h"
 
 
@@ -22,6 +26,15 @@ public:
 	std::array<std::unique_ptr<Card>, NUM_CARDS> cards; // actual cards
 	
 	void resolve(int position, Player* player, Game* game);
+
+	std::vector<Property*>& getColorSetCombo(int colorSetId);
+
+	std::vector<Railroad*>& getRailroads();
+	std::vector<Utility*>& getUtilities();
+
 private:
 	std::string jailVisitingName = "Jail/Visiting";
+	std::vector<Railroad*> railroads;
+	std::vector<Utility*> utilities;
+	std::vector<std::vector<Property*>> colorSetCombos;
 };

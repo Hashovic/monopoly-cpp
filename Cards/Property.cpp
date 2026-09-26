@@ -3,6 +3,9 @@
 #include <iostream>
 #include <string>
 
+#include "../Board.h"
+#include "../Game.h"
+
 Property::Property(
 	std::string name,
 	int colorSetId,
@@ -61,6 +64,25 @@ Player* Property::whoOwnsMe(){
 	return owner;
 }
 
+bool Property::checkIsColorSet(){
+	return isColorSet;
+}
+
+void Property::updateColorSetStatus(Game &game){
+	Board& board = game.getBoard();
+	std::vector<Property*>& colorSet = board.getColorSetCombo(colorSetId);
+
+	for(Property* propPtr : colorSet){
+		if (this == propPtr) continue;
+		if (owner == nullptr || propPtr->whoOwnsMe() != owner){
+			isColorSet = false;
+			return;
+		}
+	}
+
+	isColorSet = true;
+}
+
 void Property::resolve(Player *player, Game *game){
 	if(!owner){
 		bool selected = false;
@@ -73,9 +95,11 @@ void Property::resolve(Player *player, Game *game){
 				std::cout << "Purchasing " << name << " for " << price << "...\n";
 				selected = true;
 				player->removeMoney(price);
+				owner = player;
 			}
 			else if(choice == "A" || choice == "a"){
 				selected = true;
+				// TO BE IMPLEMENTED
 				std::cout << "\nAuction (Not Yet Implemented)\n";
 			}
 		} while(!selected);
@@ -87,11 +111,14 @@ void Property::resolve(Player *player, Game *game){
 		else if(isMortgaged){
 			std::cout << "This property has been mortgaged.\n";
 		}
+		// Will occur if you landed on opponent property
 		else {
-			// CHECK COLOR SET
-			// IF COLOR SET THEN CHARGE 2x PRICE
-			// OR PRICE WITH HOWEVER MANY HOUSES ON PROP
-			// IF NO COLOR SET CHARGE PRICE
+			if(isColorSet && numHouses == 0){
+				player->giveMoneyTo(rent[0]*2, *owner);
+			}
+			else {
+				player->giveMoneyTo(rent[numHouses], *owner);
+			}
 		}
 	}
 	return;

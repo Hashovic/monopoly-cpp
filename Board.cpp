@@ -6,12 +6,17 @@
 #include "Cards/Railroad.h"
 #include "Cards/Taxes.h"
 #include "Cards/Utility.h"
+#include "Constants.h"
 #include "Player.h"
 #include <memory>
 #include <array>
+#include <vector>
 
-Board::Board(){}
+Board::Board()
+	:colorSetCombos(NUM_COLOR_SETS)
+{}
 
+// unique_ptr used here to allow for a lifetime outside scope and for automatic mem management
 void Board::setup(){
 	cards = {
 		std::make_unique<FreeSpace>("Go"),
@@ -74,19 +79,44 @@ void Board::setup(){
 		goJailCard = dynamic_cast<GoJail*>(card.get());
 		if(goJailCard) break;
 	}
+	
+
+	FreeSpace* freeSpace;
 
 	for(int i = 0; i < cards.size(); i++){
 		// Checks whether card is a pointer to a FreeSpace Card
-		FreeSpace* freeSpace = dynamic_cast<FreeSpace*>(cards[i].get());
+		freeSpace = dynamic_cast<FreeSpace*>(cards[i].get());
 
 		// Is it not nullptr?
-		if(!freeSpace){
+		if(freeSpace){
 			// Does it have the jailVisitingName?
 			if(freeSpace->name == jailVisitingName){
 				goJailCard->setJailSpace(i);
+				break;
 			}
 		}
 	}
+
+	Property* prop;
+	Railroad* railroad;
+	Utility* utility;
+
+	// Creates references for multi-card checks
+	// Dynamic cast downcasts card to actual type
+	
+	for(std::unique_ptr<Card>& card: cards){
+		prop = dynamic_cast<Property*>(card.get());
+		railroad = dynamic_cast<Railroad*>(card.get());
+		utility = dynamic_cast<Utility*>(card.get());
+
+		if(prop) colorSetCombos[prop->colorSetId].push_back(prop);
+		else if(railroad) railroads.push_back(railroad);
+		else if(utility) utilities.push_back(utility);
+	}
+}
+
+std::vector<Property*>& Board::getColorSetCombo(int colorSetId){
+	return colorSetCombos[colorSetId];
 }
 
 void Board::addMoney(int amount, Player *player){
@@ -95,6 +125,14 @@ void Board::addMoney(int amount, Player *player){
 
 void Board::removeMoney(int amount, Player *player){
 	player->removeMoney(amount);
+}
+
+std::vector<Railroad*>& Board::getRailroads(){
+	return railroads;
+}
+
+std::vector<Utility*>& Board::getUtilities(){
+	return utilities;
 }
 
 void Board::move(int spaces, Player *player){

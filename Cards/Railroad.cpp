@@ -2,6 +2,8 @@
 #include <array>
 #include <iostream>
 #include "../Player.h"
+#include "../Board.h"
+#include "../Game.h"
 
 Railroad::Railroad(
 	std::string name,
@@ -12,6 +14,11 @@ Railroad::Railroad(
 	price(price),
 	rent(rent)
 {}
+
+
+Player* Railroad::whoOwnsMe(){
+	return owner;
+}
 
 void Railroad::resolve(Player *player, Game *game){
 	if(!owner){
@@ -25,6 +32,7 @@ void Railroad::resolve(Player *player, Game *game){
 				std::cout << "Purchasing " << name << " for " << price << "...\n";
 				selected = true;
 				player->removeMoney(price);
+				owner = player;
 			}
 			else if(choice == "A" || choice == "a"){
 				selected = true;
@@ -40,8 +48,18 @@ void Railroad::resolve(Player *player, Game *game){
 			std::cout << "This railroad has been mortgaged.\n";
 		}
 		else {
-			// CHECK OTHER RAILROADS
-			// CHARGE BASED ON NUM RAILROADS OWNED
+			// Landed on opponent railroad
+			Board &board = game->getBoard();
+
+			std::vector<Railroad*>& railroads = board.getRail();
+
+			int numRails = 0;
+
+			for(Railroad* railPtr : railroads){
+				if (owner == railPtr->whoOwnsMe()) numRails++;
+
+				player->giveMoneyTo(rent[numRails-1], *owner);
+			}
 		}
 	}
 	return;

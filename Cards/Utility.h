@@ -4,7 +4,7 @@
 
 #include "Card.h"
 
-#define NUM_UTIL 2
+#include "../Constants.h"
 
 class Player;
 
@@ -23,6 +23,7 @@ public:
 
 	int getMortgageValue();
 	int getUnmortgageValue();
+	Player* whoOwnsMe();
 
 	void mortgage();
 	void unmortgage();

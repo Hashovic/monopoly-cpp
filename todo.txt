@@ -24,3 +24,9 @@ Types of board locations:
 			> One for having a birthday (communityFromEach) ^
 			> One for giving everyone else (communityToEach) ^
 
+
+COOL FEATURE:
+
+JUST END THE GAME WHEN FIRST PERSON GOES BANKRUPT (stop long tedious games)
+	> Afterwards just count up all your assets and whoever has the most assets wins
+	> If there is a tie (somehow) the person with the most valuable prop wins

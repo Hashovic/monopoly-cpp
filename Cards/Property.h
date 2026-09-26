@@ -33,13 +33,16 @@ public:
 	void unmortgage();
 
 	Player* whoOwnsMe();
+	bool checkIsColorSet();
+	void updateColorSetStatus(Game &game);
 	void changeOwnershipTo(Player *player);
 
 	void resolve(Player* player, Game* game) override;
 
 private:
 	Player *owner = nullptr;
-	int numHouses;
+	int numHouses = 0;
 	bool isMortgaged = false;
+	bool isColorSet = false;
 };
 
