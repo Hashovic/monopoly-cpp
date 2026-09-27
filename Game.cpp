@@ -1,6 +1,8 @@
 #include "Game.h"
+#include "Constants.h"
 #include <iostream>
 #include <random>
+#include <string>
 
 int getRandomInt(int min, int max);
 
@@ -29,6 +31,8 @@ void Game::update(){
 	// Reference; Kind of like a pointer but references the actual object so no need for ->
 	Player& curPlayer = players[turn % NUM_PLAYERS];
 
+
+	std::cout << curPlayer.name << " has $" << curPlayer.getBalance() << ".\n";
 	std::cout << "\nRoll the dice " << curPlayer.name <<" (Press Enter): ";
 	std::getline(std::cin, choice);
 
@@ -52,6 +56,76 @@ void Game::update(){
 	return;
 }
 
+void Game::runAuction(RentableCard& card){
+	int auctionTurn = turn;
+	bool completed = false;
+	bool valid = false;
+	int bid = 1;
+	int bidAttempt = 1;
+	Player* highestBidder;
+	Player* auctionPlayer;
+	std::string auctionPlayerName;
+	std::vector<Player*> folded;
+
+
+	std::cout << "Let's start the auction!\n";
+
+	while(!completed) {
+		auctionPlayer = &players[auctionTurn % NUM_PLAYERS];
+
+		bool hasFolded = false;
+
+		for(Player* foldPlayer: folded){
+			if(auctionPlayer == foldPlayer){
+				hasFolded = true;
+				break;
+			}
+		}
+
+		if(hasFolded){
+			auctionTurn++;
+			continue;
+		}
+
+		auctionPlayerName = auctionPlayer->name;
+		std::cout << "The bid is currently $" << bid << "\n";
+		std::cout << auctionPlayerName << " what would you like to bid (0 for fold): ";
+
+		// https://www.w3schools.com/cpp/cpp_input_validation.asp
+		if(!(std::cin >> bidAttempt)){
+			std::cout << "Invalid Input. Try Again\n\n";
+			std::cin.clear();
+			std::cin.ignore(10000, '\n');
+			continue;
+		}
+
+		if(bidAttempt == 0){
+			std::cout << auctionPlayerName << " folded.\n";
+			folded.push_back(auctionPlayer);
+			auctionTurn++;
+		}
+		else if(bidAttempt <= bid){
+			std::cout << "Bid Too Small. Try Again\n\n";
+		}
+		else {
+			std::cout << auctionPlayerName << " bid " << bidAttempt << "\n";
+			highestBidder = auctionPlayer;
+			bid = bidAttempt;
+			auctionTurn++;
+		}
+
+		if(folded.size() == NUM_PLAYERS-1){
+			completed = true;
+		}
+	}
+
+	// Auction Player won the auction!
+	
+	std::cout << "\nCongratulations!!! " << auctionPlayer->name << " won " << card.getName() << "!\n";
+	auctionPlayer->removeMoney(card.getPrice());
+	card.changeOwnershipTo(auctionPlayer);
+}
+
 bool Game::isOver(){
 	return false;
 }
@@ -59,6 +133,11 @@ bool Game::isOver(){
 int Game::getTurn(){
 	return turn;
 }
+
+int Game::getLatestDiceRoll(){
+	return latestDiceRoll;
+}
+
 
 Board& Game::getBoard() {
 	return board;

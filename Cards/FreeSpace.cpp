@@ -6,7 +6,7 @@ FreeSpace::FreeSpace(std::string name):
 
 
 void FreeSpace::resolve(Player *player, Game *game){
-	std::cout << "You landed on: " << name << "\n";
+	std::cout << "You landed on: " << getName() << "\n";
 	std::cout << "That's it tbh\n";
 	return;
 }

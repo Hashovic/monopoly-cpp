@@ -6,9 +6,6 @@
 CommunityFromEach::CommunityFromEach(std::string title, int amount):
 	CommunityItem(title), amount(amount){}
 
-std::string CommunityFromEach::makeDescription(){
-	return "H";
-}
 
 void CommunityFromEach::resolve(Player *player, Game *game){
 	Player *opponent;

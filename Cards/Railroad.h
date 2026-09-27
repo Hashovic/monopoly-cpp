@@ -2,13 +2,12 @@
 #include <string>
 #include <array>
 
-#include "Card.h"
-
-#define NUM_RAILROADS 4
+#include "RentableCard.h"
+#include "../Constants.h"
 
 class Player;
 
-class Railroad: public Card {
+class Railroad: public RentableCard {
 public:
 	Railroad(
 		std::string name,
@@ -16,22 +15,8 @@ public:
 		std::array<int, NUM_RAILROADS> rent
 	);
 
-	std::string name;
-	int price; // can calculate both mortgage and unmortgage values from price when needed
-
 	std::array<int, NUM_RAILROADS> rent; // the 4 levels of rent based on number owned
 	
-	int getMortgageValue();
-	int getUnmortgageValue();
-
-	Player* whoOwnsMe();
-
-	void mortgage();
-	void unmortgage();
-
 	void resolve(Player* player, Game* game) override;
-private:
-	Player *owner = nullptr;
-	bool isMortgaged = false;
 };
 

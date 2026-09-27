@@ -9,6 +9,14 @@ Cards/FreeSpace.cpp \
 Cards/GoJail.cpp \
 Cards/Property.cpp \
 Cards/Railroad.cpp \
+Cards/RentableCard.cpp \
 Cards/Taxes.cpp \
 Cards/Utility.cpp \
+Community/CommunityCollect.cpp \
+Community/CommunityFromEach.cpp \
+Community/CommunityItem.cpp \
+Community/CommunityMoveTo.cpp \
+Community/CommunityPay.cpp \
+Community/CommunityPerHouseHotel.cpp \
+Community/CommunityToEach.cpp \
 -o monopoly

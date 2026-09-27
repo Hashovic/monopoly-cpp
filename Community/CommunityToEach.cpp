@@ -6,15 +6,11 @@
 CommunityToEach::CommunityToEach(std::string title, int amount):
 	CommunityItem(title), amount(amount){}
 
-std::string CommunityToEach::makeDescription(){
-	return "H";
-}
-
 void CommunityToEach::resolve(Player *player, Game *game){
 	Player *opponent;
 
-	std::cout << "It's your birthday!\n";
-	std::cout << "COLLECT $" << amount << " FROM EACH PLAYER.\n";
+	std::cout << "It's not your birthday!\n";
+	std::cout << "GIVE $" << amount << " TO EACH PLAYER.\n";
 
 	for(int i = 0; i < game->players.size(); i++){
 		opponent = &game->players[i];

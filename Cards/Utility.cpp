@@ -10,31 +10,35 @@ Utility::Utility(
 	int price,
 	std::array<int, NUM_UTIL> multiplier
 ):
-	Card(name),
-	price(price),
+	RentableCard(name, price),
 	multiplier(multiplier)
 {}
 
-Player* Utility::whoOwnsMe(){
-	return owner;
-}
 
 void Utility::resolve(Player *player, Game *game){
+	Player *owner = whoOwnsMe();
+	int price = getPrice();
+	std::string name = getName();
+	bool isMortgaged = getMortgageStatus();
+
 	if(!owner){
 		bool selected = false;
 		std::string choice;
 		do {
-			std::cout << "Would you like to (P)URCHASE or (A)UCTION this property: ";
+			std::cout << "Would you like to (P)URCHASE or (A)UCTION "<< getName() << ": ";
 			std::getline(std::cin, choice);
 
 			if(choice == "P" || choice == "p") {
 				std::cout << "Purchasing " << name << " for " << price << "...\n";
 				selected = true;
 				player->removeMoney(price);
+				changeOwnershipTo(player);
 			}
 			else if(choice == "A" || choice == "a"){
 				selected = true;
-				std::cout << "\nAuction (Not Yet Implemented)\n";
+				std::cout << "\n<><> Auction Time <><>\n";
+
+				game->runAuction(*this);
 			}
 		} while(!selected);
 	}
@@ -46,7 +50,7 @@ void Utility::resolve(Player *player, Game *game){
 			std::cout << "This railroad has been mortgaged.\n";
 		}
 		else {
-			// Landed on opponent railroad
+			// Landed on opponent utility
 			Board &board = game->getBoard();
 
 			std::vector<Utility*>& utils = board.getUtilities();
@@ -56,7 +60,7 @@ void Utility::resolve(Player *player, Game *game){
 			for(Utility* utilPtr : utils){
 				if (owner == utilPtr->whoOwnsMe()) numUtils++;
 
-				player->giveMoneyTo(multiplier[numUtils-1], *owner);
+				player->giveMoneyTo(multiplier[numUtils-1]*game->getLatestDiceRoll(), *owner);
 			} 
 		}
 	}

@@ -10,10 +10,12 @@ class Card {
 public:
 	Card(std::string name);
 
-	std::string name;
-
-	virtual void resolve(Player* player, Game* game) = 0;
+	std::string getName();
 
 	virtual ~Card() = default;
+	virtual void resolve(Player* player, Game* game) = 0;
+
+private:
+	std::string name;
 };
 

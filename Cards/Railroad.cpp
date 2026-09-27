@@ -4,39 +4,42 @@
 #include "../Player.h"
 #include "../Board.h"
 #include "../Game.h"
+#include "RentableCard.h"
 
 Railroad::Railroad(
 	std::string name,
 	int price,
 	std::array<int, NUM_RAILROADS> rent
 ):
-	Card(name),
-	price(price),
+	RentableCard(name, price),
 	rent(rent)
 {}
 
 
-Player* Railroad::whoOwnsMe(){
-	return owner;
-}
-
 void Railroad::resolve(Player *player, Game *game){
+	Player *owner = whoOwnsMe();
+	int price = getPrice();
+	std::string name = getName();
+	bool isMortgaged = getMortgageStatus();
+
 	if(!owner){
 		bool selected = false;
 		std::string choice;
 		do {
-			std::cout << "Would you like to (P)URCHASE or (A)UCTION this property: ";
+			std::cout << "Would you like to (P)URCHASE or (A)UCTION "<< getName() << ": ";
 			std::getline(std::cin, choice);
 
 			if(choice == "P" || choice == "p") {
 				std::cout << "Purchasing " << name << " for " << price << "...\n";
 				selected = true;
 				player->removeMoney(price);
-				owner = player;
+				changeOwnershipTo(player);
 			}
 			else if(choice == "A" || choice == "a"){
 				selected = true;
-				std::cout << "\nAuction (Not Yet Implemented)\n";
+				std::cout << "\n<><> Auction Time <><>\n";
+
+				game->runAuction(*this);
 			}
 		} while(!selected);
 	}
@@ -51,7 +54,7 @@ void Railroad::resolve(Player *player, Game *game){
 			// Landed on opponent railroad
 			Board &board = game->getBoard();
 
-			std::vector<Railroad*>& railroads = board.getRail();
+			std::vector<Railroad*>& railroads = board.getRailroads();
 
 			int numRails = 0;
 

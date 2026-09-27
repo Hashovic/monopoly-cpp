@@ -1,7 +1,10 @@
 #pragma once
+#include <array>
+
 #include "Board.h"
 #include "Player.h"
-#include <array>
+#include "Cards/RentableCard.h"
+
 #include "Constants.h"
 
 class Game {
@@ -16,6 +19,9 @@ public:
 	Board& getBoard();
 
 	int getTurn();
+	int getLatestDiceRoll();
+
+	void runAuction(RentableCard& card);
 
 private:
 	Board board;

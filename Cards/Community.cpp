@@ -7,7 +7,7 @@
 #include "../Community/CommunityFromEach.h"
 #include "../Community/CommunityMoveTo.h"
 #include "../Community/CommunityPay.h"
-#include "../Community/CommunityPerHouse.h"
+#include "../Community/CommunityPerHouseHotel.h"
 #include "../Community/CommunityToEach.h"
 #include "../Constants.h"
 
@@ -32,7 +32,7 @@ void Community::setup(){
 		std::make_unique<CommunityPay>("Title 09", 100),
 		std::make_unique<CommunityCollect>("Title 10", 200),
 		std::make_unique<CommunityCollect>("Title 11", 50),
-		std::make_unique<CommunityPerHouse>("Title 12", 40),
+		std::make_unique<CommunityPerHouseHotel>("Title 12", 40, 50),
 		std::make_unique<CommunityCollect>("Title 13", 25),
 		std::make_unique<CommunityCollect>("Title 01", 100),
 		std::make_unique<CommunityCollect>("Title 02", 50),
@@ -45,7 +45,7 @@ void Community::setup(){
 		std::make_unique<CommunityPay>("Title 09", 100),
 		std::make_unique<CommunityCollect>("Title 10", 200),
 		std::make_unique<CommunityCollect>("Title 11", 50),
-		std::make_unique<CommunityPerHouse>("Title 12", 40),
+		std::make_unique<CommunityPerHouseHotel>("Title 12", 40, 50),
 		std::make_unique<CommunityCollect>("Title 13", 25),
 		std::make_unique<CommunityCollect>("Title 27", 100),
 		std::make_unique<CommunityCollect>("Title 28", 100),
@@ -56,7 +56,6 @@ void Community::setup(){
 	};
 
 	// https://en.cppreference.com/cpp/algorithm/random_shuffle
-	
 	std::random_device rd;
 	std::mt19937 gen(rd());
 

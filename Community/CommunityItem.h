@@ -10,10 +10,13 @@ class CommunityItem {
 public:
 	CommunityItem(std::string title);
 
-	std::string title;
-
-	virtual std::string makeDescription();
+	std::string getTitle();
 
 	virtual void resolve(Player* player, Game* game) = 0;
+
+	virtual ~CommunityItem() = default;
+
+private:
+	std::string title;
 };
 

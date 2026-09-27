@@ -28,7 +28,6 @@ public:
 	void resolve(int position, Player* player, Game* game);
 
 	std::vector<Property*>& getColorSetCombo(int colorSetId);
-
 	std::vector<Railroad*>& getRailroads();
 	std::vector<Utility*>& getUtilities();
 

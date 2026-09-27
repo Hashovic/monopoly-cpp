@@ -2,13 +2,13 @@
 #include <string>
 #include <array>
 
-#include "Card.h"
+#include "RentableCard.h"
 
 #include "../Constants.h"
 
 class Player;
 
-class Utility: public Card {
+class Utility: public RentableCard {
 public:
 	Utility(
 		std::string name,
@@ -16,21 +16,8 @@ public:
 		std::array<int, NUM_UTIL> multiplier
 	);
 
-	std::string name;
-	int price;
-
 	std::array<int, NUM_UTIL> multiplier; //the multiplier based on number owned
 
-	int getMortgageValue();
-	int getUnmortgageValue();
-	Player* whoOwnsMe();
-
-	void mortgage();
-	void unmortgage();
-
 	void resolve(Player* player, Game* game) override;
-private:
-	Player *owner = nullptr;
-	bool isMortgaged = false;
 };
 
