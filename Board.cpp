@@ -11,6 +11,7 @@
 #include <memory>
 #include <array>
 #include <vector>
+#include <print>
 
 Board::Board()
 	:colorSetCombos(NUM_COLOR_SETS)
@@ -175,6 +176,9 @@ std::vector<Railroad*>& Board::getRailroads(){
 
 std::vector<Utility*>& Board::getUtilities(){
 	return utilities;
+}
+
+void Board::display(){
 }
 
 void Board::move(int spaces, Player *player){

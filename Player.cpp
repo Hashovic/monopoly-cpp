@@ -34,8 +34,21 @@ void Player::buildHouse(Board& board){
 	std::vector<Property*> buildable;
 
 	for(Property* prop: props){
-		if(prop->checkIsColorSet() && prop->getNumHouses() < MAX_HOUSES){
-			buildable.push_back(prop);
+		int propNumHouses = prop->getNumHouses();
+
+		// Does it have a colorset or max number of houses?
+		if(prop->checkIsColorSet() && propNumHouses < MAX_HOUSES){
+			std::vector<Property*>& colorCombo = board.getColorSetCombo(prop->getColorSetId());
+			int leastNumHouses = colorCombo[0]->getNumHouses();
+
+			// Does any card in the colorset have more houses than it
+			// if not, then add it to buildable
+			for(Property* colorProp: colorCombo){
+				int numHouses = colorProp->getNumHouses();
+				if(numHouses < leastNumHouses) leastNumHouses = numHouses;
+			}
+
+			if(propNumHouses <= leastNumHouses) buildable.push_back(prop);
 		}
 	}
 
@@ -46,13 +59,14 @@ void Player::buildHouse(Board& board){
 
 	if(!completed){
 		int choice;
-		std::cout << "\nChoices: \n";
+		std::cout << "\nBuild Choices: \n";
+		std::cout <<  "( 0 ) -> Exit\n";
 		for(int i = 0; i < buildable.size(); i++){
-			std::cout <<  "( " <<  i  << " ) -> "<< buildable[i]->getName() << " = " << buildable[i]->getNumHouses() << "\n";
+			std::cout <<  "( " <<  i+1  << " ) -> "<< buildable[i]->getName() << " = " << buildable[i]->getNumHouses() << " houses\n";
 		}
 
 		do {
-			std::cout << "\n> ";
+			std::cout << "\nChoose Number > ";
 
 			if(!(std::cin >> choice)){
 				std::cin.clear();
@@ -60,9 +74,9 @@ void Player::buildHouse(Board& board){
 				choice = -1;
 			}
 
-		} while (choice < 0 || choice >= buildable.size());
+		} while (choice < 0 || choice > buildable.size());
 
-		buildable[choice]->addHouse();
+		if(choice != 0) buildable[choice-1]->addHouse();
 		std::cin.ignore(10000, '\n');
 	}
 }
@@ -75,8 +89,21 @@ void Player::sellHouse(Board& board){
 	std::vector<Property*> sellable;
 
 	for(Property* prop: props){
-		if(prop->getNumHouses() > 0){
-			sellable.push_back(prop);
+		int propNumHouses = prop->getNumHouses();
+
+		// Are there any houses on the property
+		if(propNumHouses > 0){
+			std::vector<Property*>& colorCombo = board.getColorSetCombo(prop->getColorSetId());
+			int maxNumHouses = colorCombo[0]->getNumHouses();
+
+			// Does any card in the colorset have less houses than it
+			// if not, then add it to sellable
+			for(Property* colorProp: colorCombo){
+				int numHouses = colorProp->getNumHouses();
+				if(numHouses > maxNumHouses) maxNumHouses = numHouses;
+			}
+
+			if(propNumHouses >= maxNumHouses) sellable.push_back(prop);
 		}
 	}
 
@@ -87,13 +114,15 @@ void Player::sellHouse(Board& board){
 
 	if(!completed){
 		int choice;
-		std::cout << "\nChoices: \n";
+		std::cout << "Len: "<< sellable.size() <<"\n";
+		std::cout << "\nSell Choices: \n";
+		std::cout <<  "( 0 ) -> Exit\n";
 		for(int i = 0; i < sellable.size(); i++){
-			std::cout <<  "( " <<  i  << " ) -> "<< sellable[i]->getName() << " = " << sellable[i]->getNumHouses() << "\n";
+			std::cout <<  "( " <<  i+1  << " ) -> "<< sellable[i]->getName() << " = " << sellable[i]->getNumHouses() << "\n";
 		}
 
 		do {
-			std::cout << "\n> ";
+			std::cout << "\nChoose Number > ";
 
 			if(!(std::cin >> choice)){
 				std::cin.clear();
@@ -101,9 +130,9 @@ void Player::sellHouse(Board& board){
 				choice = -1;
 			}
 
-		} while (choice < 0 || choice >= sellable.size());
+		} while (choice < 0 || choice > sellable.size());
 
-		sellable[choice]->sellHouse();
+		if(choice != 0) sellable[choice-1]->sellHouse();
 		std::cin.ignore(10000, '\n');
 	}
 }

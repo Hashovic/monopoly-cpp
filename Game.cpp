@@ -1,8 +1,11 @@
 #include "Game.h"
 #include "Constants.h"
+#include <array>
 #include <iostream>
+#include <memory>
 #include <random>
 #include <string>
+#include <print>
 
 int getRandomInt(int min, int max);
 
@@ -37,7 +40,7 @@ void Game::update(){
 	while(!rolled){
 		std::string choice;
 		std::cout << "\nWhat action would you like to perform?\n";
-		std::cout << "(B)alance & Assets, (G)ame state,\nbuil(D), (S)ell, (M)ortgage, (U)nmortgage\nor (Enter) to roll: ";
+		std::cout << "(B)alance & Assets, (G)ame state, buil(D), (S)ell, (M)ortgage, (U)nmortgage, or(Enter) to roll: ";
 		std::getline(std::cin, choice);
 
 		if(choice.empty()) rolled = true;
@@ -46,6 +49,7 @@ void Game::update(){
 		}
 		else if(choice == "g" || choice == "G"){
 			std::cout << "Game State...";
+			board.display();
 		}
 		else if(choice == "d" || choice == "D"){
 			curPlayer.buildHouse(board);
@@ -186,6 +190,19 @@ int Game::getLatestDiceRoll(){
 
 Board& Game::getBoard() {
 	return board;
+}
+
+void Game::display() {
+	std::print("{:<5} {:<10} {:<15} {:<6} {}\n", "Pos", "Card", "Owner", "Mtgd?", "Loc");
+	std::print("{:.35}\n", "--------------------------------------------------------------------");
+	for(int i = 0; i < board.cards.size(); i++){
+		Property* prop = dynamic_cast<Property*>(board.cards[i].get());
+
+		if(prop){
+			std::print("{:<5} {:<10} {:<15} {:<6}", i, prop->getName(), prop->whoOwnsMe()->name, prop->getMortgageStatus());
+		}
+		std::print("{:<5} {:<10} {:<15} {:<6} {}", i, "","", "Mtgd?", "Loc");
+	}
 }
 
 int getRandomInt(int min, int max){

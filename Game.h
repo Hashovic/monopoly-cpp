@@ -17,6 +17,7 @@ public:
 	std::array<Player, NUM_PLAYERS> players;
 
 	Board& getBoard();
+	void display();
 
 	int getTurn();
 	int getLatestDiceRoll();
