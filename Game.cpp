@@ -24,21 +24,47 @@ void Game::setup(){
 }
 
 void Game::update(){
-	std::string choice;
 	int dice1, dice2;
 	int loc;
+	bool rolled = false;
 
 	// Reference; Kind of like a pointer but references the actual object so no need for ->
 	Player& curPlayer = players[turn % NUM_PLAYERS];
 
 
-	std::cout << curPlayer.name << " has $" << curPlayer.getBalance() << ".\n";
-	std::cout << "\nRoll the dice " << curPlayer.name <<" (Press Enter): ";
-	std::getline(std::cin, choice);
+	std::cout << "\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n";
+	std::cout << curPlayer.name << ": ($" << curPlayer.getBalance() << ")\n";
+	while(!rolled){
+		std::string choice;
+		std::cout << "\nWhat action would you like to perform?\n";
+		std::cout << "(B)alance & Assets, (G)ame state,\nbuil(D), (S)ell, (M)ortgage, (U)nmortgage\nor (Enter) to roll: ";
+		std::getline(std::cin, choice);
+
+		if(choice.empty()) rolled = true;
+		else if(choice == "b" || choice == "B"){
+			curPlayer.displayAssets(board);
+		}
+		else if(choice == "g" || choice == "G"){
+			std::cout << "Game State...";
+		}
+		else if(choice == "d" || choice == "D"){
+			curPlayer.buildHouse(board);
+		}
+		else if(choice == "s" || choice == "S"){
+			curPlayer.sellHouse(board);
+		}
+		else if(choice == "m" || choice == "M"){
+			std::cout << "Game State...";
+		}
+		else if(choice == "u" || choice == "U"){
+			std::cout << "Game State...";
+		}
+	}
 
 	dice1 = getRandomInt(1, 6);
 	dice2 = getRandomInt(1, 6);
 
+	// used for utility rent
 	latestDiceRoll = dice1 + dice2;
 
 	std::cout << "You got " << dice1 << " and " << dice2 << std::endl;
@@ -50,6 +76,22 @@ void Game::update(){
 	std::cout << "You are now at position: " << loc << "\n";
 
 	board.resolve(loc, &curPlayer, this);
+
+	bool finished = false;
+	while(!finished){
+		std::string choice;
+		std::cout << "\nWhat action would you like to perform?\n";
+		std::cout << "(B)alance & Assets, (G)ame state,\nbuil(D), (S)ell, (M)ortgage, (U)nmortgage\nor (Enter) to finish: ";
+		std::getline(std::cin, choice);
+
+		if(choice == "b" || choice == "B"){
+			curPlayer.displayAssets(board);
+		}
+		else if(choice == "g" || choice == "G"){
+			std::cout << "Game State...";
+		}
+		else if(choice.empty()) finished = true;
+	}
 	
 	turn++;
 
@@ -62,7 +104,7 @@ void Game::runAuction(RentableCard& card){
 	bool valid = false;
 	int bid = 1;
 	int bidAttempt = 1;
-	Player* highestBidder;
+	Player* highestBidder = nullptr;
 	Player* auctionPlayer;
 	std::string auctionPlayerName;
 	std::vector<Player*> folded;
@@ -114,16 +156,19 @@ void Game::runAuction(RentableCard& card){
 			auctionTurn++;
 		}
 
-		if(folded.size() == NUM_PLAYERS-1){
-			completed = true;
-		}
+		if(auctionTurn - turn > NUM_PLAYERS-1 && folded.size() >= NUM_PLAYERS-1) completed = true;
 	}
 
 	// Auction Player won the auction!
 	
-	std::cout << "\nCongratulations!!! " << auctionPlayer->name << " won " << card.getName() << "!\n";
-	auctionPlayer->removeMoney(card.getPrice());
-	card.changeOwnershipTo(auctionPlayer);
+	if(highestBidder){
+		std::cout << "\nCongratulations!!! " << highestBidder->name << " won " << card.getName() << " for " << bid << "!\n";
+		highestBidder->removeMoney(bid);
+		card.changeOwnershipTo(highestBidder);
+	}
+	else std::cout << "\nNo one bid on this property. Returned to bank.\n";
+
+	std::cin.ignore(10000, '\n');
 }
 
 bool Game::isOver(){

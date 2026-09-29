@@ -109,7 +109,7 @@ void Board::setup(){
 		railroad = dynamic_cast<Railroad*>(card.get());
 		utility = dynamic_cast<Utility*>(card.get());
 
-		if(prop) colorSetCombos[prop->colorSetId].push_back(prop);
+		if(prop) colorSetCombos[prop->getColorSetId()].push_back(prop);
 		else if(railroad) railroads.push_back(railroad);
 		else if(utility) utilities.push_back(utility);
 	}
@@ -117,6 +117,48 @@ void Board::setup(){
 
 std::vector<Property*>& Board::getColorSetCombo(int colorSetId){
 	return colorSetCombos[colorSetId];
+}
+
+std::vector<Property*> Board::getPersonalProps(Player *player){
+	std::vector<Property*> personal;
+
+	for(std::unique_ptr<Card>& card: cards){
+		Property* prop = dynamic_cast<Property*>(card.get());
+
+		if(prop != nullptr && prop->whoOwnsMe() == player){
+			personal.push_back(prop);
+		}
+	}
+
+	return personal;
+}
+
+std::vector<Railroad*> Board::getPersonalRails(Player *player){
+	std::vector<Railroad*> personal;
+
+	for(std::unique_ptr<Card>& card: cards){
+		Railroad* prop = dynamic_cast<Railroad*>(card.get());
+
+		if(prop != nullptr && prop->whoOwnsMe() == player){
+			personal.push_back(prop);
+		}
+	}
+
+	return personal;
+}
+
+std::vector<Utility*> Board::getPersonalUtils(Player *player){
+	std::vector<Utility*> personal;
+
+	for(std::unique_ptr<Card>& card: cards){
+		Utility* prop = dynamic_cast<Utility*>(card.get());
+
+		if(prop != nullptr && prop->whoOwnsMe() == player){
+			personal.push_back(prop);
+		}
+	}
+
+	return personal;
 }
 
 void Board::addMoney(int amount, Player *player){

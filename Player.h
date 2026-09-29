@@ -2,6 +2,7 @@
 #include "Cards/Property.h"
 #include <string>
 #include <vector>
+#include "Board.h"
 
 class Player {
 public:
@@ -26,6 +27,10 @@ public:
 	int getBalance();
 	void addMoney(int amount);
 	void removeMoney(int amount);
+
+	void displayAssets(Board& board);
+	void buildHouse(Board& board);
+	void sellHouse(Board& board);
 
 
 private:

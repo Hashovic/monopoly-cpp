@@ -26,7 +26,7 @@ void Railroad::resolve(Player *player, Game *game){
 		bool selected = false;
 		std::string choice;
 		do {
-			std::cout << "Would you like to (P)URCHASE or (A)UCTION "<< getName() << ": ";
+			std::cout << "Would you like to (P)urchase or (A)uction "<< getName() << ": ";
 			std::getline(std::cin, choice);
 
 			if(choice == "P" || choice == "p") {
@@ -61,7 +61,10 @@ void Railroad::resolve(Player *player, Game *game){
 			for(Railroad* railPtr : railroads){
 				if (owner == railPtr->whoOwnsMe()) numRails++;
 
-				player->giveMoneyTo(rent[numRails-1], *owner);
+				int rentAmount = rent[numRails - 1];
+				std::cout << "-" << rentAmount << " <> " << player->name << "\n";
+				std::cout << "+" << rentAmount << " <> " << owner->name << "\n";
+				player->giveMoneyTo(rentAmount, *owner);
 			}
 		}
 	}

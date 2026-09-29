@@ -16,20 +16,23 @@ public:
 		std::array<int, MAX_HOUSES> rent
 	);
 
-	int colorSetId;
 	int pricePerHouse; // sell house value is half pricePerHouse
 
 	std::array<int, MAX_HOUSES> rent; // index 0 = 0 house, 1 = 1 house,...
 	
 	void addHouse();
-	void removeHouse();
+	void sellHouse();
+	int getNumHouses();
 
+	int getColorSetId();
+	void setColorSetStatus(bool status);
 	bool checkIsColorSet();
 	void updateColorSetStatus(Game &game);
 
 	void resolve(Player* player, Game* game) override;
 
 private:
+	int colorSetId;
 	int numHouses = 0;
 	bool isColorSet = false;
 };

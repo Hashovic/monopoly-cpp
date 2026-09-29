@@ -25,7 +25,7 @@ void Utility::resolve(Player *player, Game *game){
 		bool selected = false;
 		std::string choice;
 		do {
-			std::cout << "Would you like to (P)URCHASE or (A)UCTION "<< getName() << ": ";
+			std::cout << "Would you like to (P)urchase or (A)uction "<< getName() << ": ";
 			std::getline(std::cin, choice);
 
 			if(choice == "P" || choice == "p") {
@@ -47,7 +47,7 @@ void Utility::resolve(Player *player, Game *game){
 			std::cout << "Looks like you landed on your own card!\n";
 		}
 		else if(isMortgaged){
-			std::cout << "This railroad has been mortgaged.\n";
+			std::cout << "This utility has been mortgaged.\n";
 		}
 		else {
 			// Landed on opponent utility
@@ -60,7 +60,10 @@ void Utility::resolve(Player *player, Game *game){
 			for(Utility* utilPtr : utils){
 				if (owner == utilPtr->whoOwnsMe()) numUtils++;
 
-				player->giveMoneyTo(multiplier[numUtils-1]*game->getLatestDiceRoll(), *owner);
+				int rentAmount = multiplier[numUtils-1]*game->getLatestDiceRoll();
+				std::cout << "-" << rentAmount << " <> " << player->name << "\n";
+				std::cout << "+" << rentAmount << " <> " << owner->name << "\n";
+				player->giveMoneyTo(rentAmount, *owner);
 			} 
 		}
 	}

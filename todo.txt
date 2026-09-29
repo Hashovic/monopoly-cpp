@@ -1,35 +1,22 @@
-Card
-	> Property
-	> Action
 
+TODO:
+	> buil(D) and (S)ell and (M)ortgage and (U)nmortgage
+	> ALSO CAN'T BUILD ON PROPERTY WHERE ONE PROP IN COLOR SET IS MORTGAGED
+	> CAN'T MORTGAGE A PROPERTY IF THERE IS A HOUSE ON CARD IN COLOR SET
+		> (isColorSetMortgaged and isColorSetHouse)????
 
-^ = added (not yet functional)
+	> Option to do this before and after rolling
+	> Jail Specific Actions
+	> Add commands for
+		> Getting status of game
+		> Get info on other players
+	> Need to updateColorSetStatus after a trade
+		> Also can't trade if property or property in color set has houses
 
-Types of board locations:
-	> Named Properties ^
-	> Utilities ^
-	> Railroads ^
-	> Taxes ^
-	> Go Space (can be same as free parking space; game logic can deal with adding money) ^
-		> Need to add logic to give money whenever crossing Go (not just landing on it)
-	> Free Parking ^
-	> Jail Space + Visiting (can also be same as free space; inJail deals with jail stuff) ^
-	> "Go To Jail" space ^
-	> Community Chest => Can make a list of actions, randomly sort it and then choose one (would need to be a different class) ^
-		> Can add funny info messages
-		> Would need a new class for every type of community chest card:
-			> One for giving money (communityGive) ^
-			> One for taking money (communityTake) ^
-			> One for taking per house/hotel (communityPerHouse) ^
-			> One for having a birthday (communityFromEach) ^
-			> One for giving everyone else (communityToEach) ^
 
 
 COOL FEATURE:
 
 JUST END THE GAME WHEN FIRST PERSON GOES BANKRUPT (stop long tedious games)
 	> Afterwards just count up all your assets and whoever has the most assets wins
-	> If there is a tie (somehow) the person with the most valuable prop wins
-	>
-
-CURRENTLY WORKING ON: auction
+	> If there is a tie (somehow) the person with the most valuable prop (or the prop further down) wins

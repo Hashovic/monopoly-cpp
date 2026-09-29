@@ -21,36 +21,59 @@ Property::Property(
 {}
 
 void Property::addHouse(){
-	if(numHouses < MAX_HOUSES){
+	if(!isColorSet) std::cout << "You need a color set before performing this action\n";
+	else if(numHouses < MAX_HOUSES){
 		whoOwnsMe()->removeMoney(pricePerHouse);
 		numHouses += 1;
+		std::cout << "Adding house...\n";
+	}
+	else {
+		std::cout << "You already have the max of " << numHouses << " houses.\n";
 	}
 }
 
-void Property::removeHouse(){
+void Property::sellHouse(){
 	if(numHouses > 0){
 		whoOwnsMe()->addMoney(pricePerHouse/2);
 		numHouses -= 1;
+		std::cout << "Removing house...\n";
 	}
+	else {
+		std::cout << "You don't have any houses on this property!\n";
+	}
+}
+
+int Property::getNumHouses(){
+	return numHouses;
+}
+
+int Property::getColorSetId(){
+	return colorSetId;
 }
 
 bool Property::checkIsColorSet(){
 	return isColorSet;
 }
 
+void Property::setColorSetStatus(bool status){
+	isColorSet = status;
+}
+
 void Property::updateColorSetStatus(Game &game){
 	Board& board = game.getBoard();
 	std::vector<Property*>& colorSet = board.getColorSetCombo(colorSetId);
+	Player* cardOwner = whoOwnsMe();
+	bool hasEntireSet = (cardOwner != nullptr);
 
 	for(Property* propPtr : colorSet){
-		if (this == propPtr) continue;
-		if (whoOwnsMe() == nullptr || propPtr->whoOwnsMe() != whoOwnsMe()){
-			isColorSet = false;
-			return;
+		if (propPtr->whoOwnsMe() != cardOwner){
+			hasEntireSet = false;
 		}
 	}
 
-	isColorSet = true;
+	for(Property* propPtr: colorSet){
+		propPtr->setColorSetStatus(hasEntireSet);
+	}
 }
 
 void Property::resolve(Player *player, Game *game){
@@ -63,7 +86,7 @@ void Property::resolve(Player *player, Game *game){
 		bool selected = false;
 		std::string choice;
 		do {
-			std::cout << "Would you like to (P)URCHASE or (A)UCTION "<< getName() << ": ";
+			std::cout << "Would you like to (P)urchase or (A)uction "<< getName() << ": ";
 			std::getline(std::cin, choice);
 
 			if(choice == "P" || choice == "p") {
@@ -90,12 +113,14 @@ void Property::resolve(Player *player, Game *game){
 		}
 		// Will occur if you landed on opponent property
 		else {
-			if(isColorSet && numHouses == 0){
-				player->giveMoneyTo(rent[0]*2, *owner);
-			}
-			else {
-				player->giveMoneyTo(rent[numHouses], *owner);
-			}
+			std::cout << "You landed on " << owner->name << "'s property! Pay up!\n";
+			int rentAmount;
+			if(isColorSet && numHouses == 0) rentAmount = rent[0]*2;
+			else rentAmount = rent[0]*2;
+
+			std::cout << "-" << rentAmount << " <> " << player->name << "\n";
+			std::cout << "+" << rentAmount << " <> " << owner->name << "\n";
+			player->giveMoneyTo(rentAmount, *owner);
 		}
 	}
 	return;
