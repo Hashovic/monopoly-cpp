@@ -8,8 +8,6 @@ CommunityMoveTo::CommunityMoveTo(std::string title, int location):
 
 
 void CommunityMoveTo::resolve(Player *player, Game *game){
-
-
 	std::cout << "Advance to " << game->getBoard().cards[location]->getName() << ".\n";
 	std::cout << "If you pass GO, collect $200\n";
 

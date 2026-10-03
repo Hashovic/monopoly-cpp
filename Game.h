@@ -18,6 +18,7 @@ public:
 
 	Board& getBoard();
 	void display();
+	void displayAssets();
 
 	int getTurn();
 	int getLatestDiceRoll();
@@ -27,5 +28,6 @@ public:
 private:
 	Board board;
 	int turn = 0;
-	int latestDiceRoll;
+	int latestDiceRoll = 0;
+	int leaveJailAmount = 50;
 };

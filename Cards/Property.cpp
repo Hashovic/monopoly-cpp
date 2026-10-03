@@ -1,6 +1,7 @@
 #include "Property.h"
 #include "../Player.h"
 #include <iostream>
+#include <print>
 #include <string>
 
 #include "../Board.h"
@@ -59,6 +60,39 @@ void Property::setColorSetStatus(bool status){
 	isColorSet = status;
 }
 
+int Property::getPricePerHouse(){
+	return pricePerHouse;
+}
+
+void Property::display(){
+	char pState = ' ';
+	char mState = ' ';
+	char r0 = ' ';
+	char r1 = ' ';
+	int numHouses = getNumHouses();
+	bool isColorSet = checkIsColorSet();
+	if(whoOwnsMe() == nullptr) pState = '*';
+	if(getMortgageStatus()) mState = '*';
+
+	if(numHouses == 0 && isColorSet) r1 = '*';
+	else if(numHouses == 0 && whoOwnsMe() != nullptr) r0 = '*';
+
+	std::print("\n {:.18} \n", "--------------------------------------");
+	std::print("| {:<15}{} |\n", getName(), getColorSetId());
+	std::print("|{:.18}|\n", "=====================================");
+	std::print("|Price:{:>11} | {}\n", getPrice(), pState);
+	std::print("|Mortgage:{:>8} | {}\n", getMortgageValue(), mState);
+	std::print("|{:18}|\n", "");
+	std::print("|Rent{:6}{:<7} | {}\n", "", "=> " + std::to_string(rent[0]), r0);
+	std::print("|w/set{:5}{:<7} | {}\n", "", "=> " + std::to_string(rent[0]*2), r1);
+	for(int i = 1; i < rent.size(); i++){
+		char isActive = ' ';
+		if(numHouses == i) isActive = '*';
+		std::print("|{} House{:3}{:<7} | {}\n", i, "", "=> " + std::to_string(rent[i]), isActive);
+	}
+	std::print("{:.20}\n", "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^");
+}
+
 void Property::updateColorSetStatus(Game &game){
 	Board& board = game.getBoard();
 	std::vector<Property*>& colorSet = board.getColorSetCombo(colorSetId);
@@ -82,11 +116,14 @@ void Property::resolve(Player *player, Game *game){
 	std::string name = getName();
 	bool isMortgaged = getMortgageStatus();
 
+	std::cout << "You landed on " << name << ".\n";
+	display();
+
 	if(!owner){
 		bool selected = false;
 		std::string choice;
 		do {
-			std::cout << "Would you like to (P)urchase or (A)uction "<< getName() << ": ";
+			std::cout << "Would you like to (P)urchase or (A)uction "<< name << ": ";
 			std::getline(std::cin, choice);
 
 			if(choice == "P" || choice == "p") {
@@ -116,10 +153,8 @@ void Property::resolve(Player *player, Game *game){
 			std::cout << "You landed on " << owner->name << "'s property! Pay up!\n";
 			int rentAmount;
 			if(isColorSet && numHouses == 0) rentAmount = rent[0]*2;
-			else rentAmount = rent[0]*2;
+			else rentAmount = rent[numHouses];
 
-			std::cout << "-" << rentAmount << " <> " << player->name << "\n";
-			std::cout << "+" << rentAmount << " <> " << owner->name << "\n";
 			player->giveMoneyTo(rentAmount, *owner);
 		}
 	}

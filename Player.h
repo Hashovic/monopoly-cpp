@@ -23,6 +23,8 @@ public:
 	void goToJail();
 	bool isInJail();
 	void leaveJail();
+	int getRoundsInJail();
+	void incRoundsInJail();
 
 	int getBalance();
 	void addMoney(int amount);
@@ -32,10 +34,14 @@ public:
 	void buildHouse(Board& board);
 	void sellHouse(Board& board);
 
+	void mortgage(Board& board);
+	void unmortgage(Board& board);
+
 
 private:
 	int balance;
 	int location;
 	bool inJail = false;
+	int roundsInJail = 0;
 	bool bankrupt = false;
 };

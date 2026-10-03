@@ -2,10 +2,11 @@
 #include "Constants.h"
 #include <array>
 #include <iostream>
-#include <memory>
 #include <random>
 #include <string>
 #include <print>
+#include <vector>
+#include "Cards/RentableCard.h"
 
 int getRandomInt(int min, int max);
 
@@ -15,7 +16,8 @@ Game::Game()
 		Player("Player 02"),
 		Player("Player 03"),
 		Player("Player 04")
-	}
+	},
+	leaveJailAmount(50)
 {
 	setup();
 }
@@ -34,13 +36,18 @@ void Game::update(){
 	// Reference; Kind of like a pointer but references the actual object so no need for ->
 	Player& curPlayer = players[turn % NUM_PLAYERS];
 
-
 	std::cout << "\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n";
 	std::cout << curPlayer.name << ": ($" << curPlayer.getBalance() << ")\n";
 	while(!rolled){
 		std::string choice;
+		bool inJail = curPlayer.isInJail();
 		std::cout << "\nWhat action would you like to perform?\n";
-		std::cout << "(B)alance & Assets, (G)ame state, buil(D), (S)ell, (M)ortgage, (U)nmortgage, or(Enter) to roll: ";
+
+		std::cout << "(B)alance & Assets, (G)ame state, buil(D), (S)ell, (M)ortgage, (U)nmortgage";
+
+		if(inJail) std::cout << "\nJAIL: (P)ay 50 & Roll or (Enter) to roll 3 times\n";
+		else std::cout << ", or (Enter) to roll: \n";
+
 		std::getline(std::cin, choice);
 
 		if(choice.empty()) rolled = true;
@@ -48,8 +55,7 @@ void Game::update(){
 			curPlayer.displayAssets(board);
 		}
 		else if(choice == "g" || choice == "G"){
-			std::cout << "Game State...";
-			board.display();
+			display();
 		}
 		else if(choice == "d" || choice == "D"){
 			curPlayer.buildHouse(board);
@@ -58,43 +64,111 @@ void Game::update(){
 			curPlayer.sellHouse(board);
 		}
 		else if(choice == "m" || choice == "M"){
-			std::cout << "Game State...";
+			curPlayer.mortgage(board);
 		}
 		else if(choice == "u" || choice == "U"){
-			std::cout << "Game State...";
+			curPlayer.unmortgage(board);
+		}
+		else if(inJail && (choice == "p" || choice == "P")){
+			curPlayer.removeMoney(leaveJailAmount);
+			curPlayer.leaveJail();
+			rolled = true;
 		}
 	}
 
-	dice1 = getRandomInt(1, 6);
-	dice2 = getRandomInt(1, 6);
+	if(!curPlayer.isInJail()){
+		dice1 = getRandomInt(1, 6);
+		dice2 = getRandomInt(1, 6);
 
-	// used for utility rent
-	latestDiceRoll = dice1 + dice2;
+		// used for utility rent
+		latestDiceRoll = dice1 + dice2;
 
-	std::cout << "You got " << dice1 << " and " << dice2 << std::endl;
+		std::cout << "You got " << dice1 << " and " << dice2 << std::endl;
 
-	board.move(latestDiceRoll, &curPlayer);
+		board.move(latestDiceRoll, &curPlayer);
 
-	loc = curPlayer.getLocation();
+		loc = curPlayer.getLocation();
 
-	std::cout << "You are now at position: " << loc << "\n";
+		std::cout << "You are now at position: " << loc << "\n";
 
-	board.resolve(loc, &curPlayer, this);
+		board.resolve(loc, &curPlayer, this);
+	}
+	else {
+		bool rolledDoubles = false;
+		int numRolls = 3;
+
+		while(!rolledDoubles && numRolls > 0){
+			dice1 = getRandomInt(1, 6);
+			dice2 = getRandomInt(1, 6);
+
+			std::cout << "You got " << dice1 << " and " << dice2 << std::endl;
+
+			if(dice1 == dice2){
+				rolledDoubles = true;
+				latestDiceRoll = dice1 + dice2;
+				std::cout << "Doubles!\n";
+			}
+			else std::cout << "No doubles.\n";
+
+			numRolls--;
+		}
+
+		if(rolledDoubles){
+			curPlayer.leaveJail();
+			board.move(latestDiceRoll, &curPlayer);
+
+			loc = curPlayer.getLocation();
+
+			std::cout << "You are now at position: " << loc << "\n";
+
+			board.resolve(loc, &curPlayer, this);
+		}
+		else{
+			curPlayer.incRoundsInJail();
+
+			if(curPlayer.getRoundsInJail() >= 3){
+				std::cout << "You've been in jail too long! This isn't free housing!!\n";
+				curPlayer.leaveJail();
+				board.move(latestDiceRoll, &curPlayer);
+
+				loc = curPlayer.getLocation();
+
+				std::cout << "You are now at position: " << loc << "\n";
+
+				board.resolve(loc, &curPlayer, this);
+			}
+			else {
+				std::cout << "Looks like you're stuck in jail for now...\n";
+			}
+		}
+	}
 
 	bool finished = false;
 	while(!finished){
 		std::string choice;
 		std::cout << "\nWhat action would you like to perform?\n";
-		std::cout << "(B)alance & Assets, (G)ame state,\nbuil(D), (S)ell, (M)ortgage, (U)nmortgage\nor (Enter) to finish: ";
+		std::cout << "(B)alance & Assets, (G)ame state, buil(D), (S)ell, (M)ortgage, (U)nmortgage or (Enter) to finish: ";
 		std::getline(std::cin, choice);
 
-		if(choice == "b" || choice == "B"){
-			curPlayer.displayAssets(board);
+		if(choice.empty()) finished = true;
+		else if(choice == "b" || choice == "B"){
+			displayAssets();
 		}
 		else if(choice == "g" || choice == "G"){
-			std::cout << "Game State...";
+			display();
 		}
-		else if(choice.empty()) finished = true;
+		else if(choice == "d" || choice == "D"){
+			curPlayer.buildHouse(board);
+		}
+		else if(choice == "s" || choice == "S"){
+			curPlayer.sellHouse(board);
+		}
+		else if(choice == "m" || choice == "M"){
+			curPlayer.mortgage(board);
+		}
+		else if(choice == "u" || choice == "U"){
+			curPlayer.unmortgage(board);
+		}
 	}
 	
 	turn++;
@@ -193,15 +267,85 @@ Board& Game::getBoard() {
 }
 
 void Game::display() {
-	std::print("{:<5} {:<10} {:<15} {:<6} {}\n", "Pos", "Card", "Owner", "Mtgd?", "Loc");
-	std::print("{:.35}\n", "--------------------------------------------------------------------");
-	for(int i = 0; i < board.cards.size(); i++){
-		Property* prop = dynamic_cast<Property*>(board.cards[i].get());
+	std::cout << "Game State:\n\n";
+	std::print("{:<5} {:<17} {:<15} {:<4} {}\n", "Pos", "Card", "Owner", "Mtgd?", "Loc");
+	std::print("{:.45}\n", "--------------------------------------------------------------------");
 
-		if(prop){
-			std::print("{:<5} {:<10} {:<15} {:<6}", i, prop->getName(), prop->whoOwnsMe()->name, prop->getMortgageStatus());
+
+	std::vector<int> playerPositions;
+
+	for(int i = 0; i < players.size(); i++){
+		playerPositions.push_back(players[i].getLocation());
+	}
+
+	for(int i = 0; i < board.cards.size(); i++){
+		RentableCard* rentable = dynamic_cast<RentableCard*>(board.cards[i].get());
+
+		if(rentable){
+			std::string mort;
+			std::string csId = "";
+			Player* owner = rentable->whoOwnsMe();
+			Property* isProp = dynamic_cast<Property*>(rentable);
+			std::string ownerName;
+
+			if(isProp){
+				csId = std::to_string(isProp->getColorSetId());
+			}
+
+			if(rentable->getMortgageStatus()) mort = "Yes";
+			else mort = "No";
+
+			if(owner) ownerName = owner->name; 
+			else ownerName = "N/A";
+
+			std::print("{:<5} {:<17} {:<15} {:<4}", i, rentable->getName() + ":" + csId, ownerName, mort);
 		}
-		std::print("{:<5} {:<10} {:<15} {:<6} {}", i, "","", "Mtgd?", "Loc");
+		else {
+			std::print("{:<5} {:<17} {:<15} {:<4}", i, board.cards[i]->getName(), "N/A", "N/A");
+		}
+
+		std::cout << "|";
+
+		for(int pos = 0; pos < playerPositions.size(); pos++){
+			if(playerPositions[pos] == i) std::cout << " *" << players[pos].name;
+		}
+
+		std::cout << std::endl;
+	}
+}
+
+void Game::displayAssets(){
+	Player& curPlayer = players[turn % NUM_PLAYERS];
+
+	bool completed = false;
+
+	std::cout << "Choose Player:\n";
+
+	if(!completed){
+		int choice;
+		std::cout << "\nMortgage Choices: \n";
+		std::cout <<  "( 0 ) -> Exit\n";
+
+		for(int i = 0; i < players.size(); i++){
+			std::string isItMe = "";
+			if(&curPlayer == &players[i]) isItMe = " (you)";
+			std::cout <<  "( " <<  i+1  << " ) -> "<< players[i].name << isItMe << "\n";
+		}
+
+
+		do {
+			std::cout << "\nChoose Player > ";
+
+			if(!(std::cin >> choice)){
+				std::cin.clear();
+				std::cin.ignore(10000, '\n');
+				choice = -1;
+			}
+
+		} while (choice < 0 || choice > players.size());
+
+		if(choice != 0) players[choice-1].displayAssets(board);
+		std::cin.ignore(10000, '\n');
 	}
 }
 

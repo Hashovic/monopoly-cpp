@@ -27,8 +27,6 @@ public:
 	
 	void resolve(int position, Player* player, Game* game);
 
-	void display();
-
 	std::vector<Property*> getPersonalProps(Player *player);
 	std::vector<Railroad*> getPersonalRails(Player *player);
 	std::vector<Utility*> getPersonalUtils(Player *player);

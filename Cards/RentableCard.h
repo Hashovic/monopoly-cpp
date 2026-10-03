@@ -1,8 +1,5 @@
 #pragma once
 #include <string>
-#include <array>
-#include "../Constants.h"
-
 #include "Card.h"
 
 class RentableCard : public Card {
@@ -20,6 +17,9 @@ public:
 
 	int getMortgageValue();
 	int getUnmortgageValue();
+
+	virtual int getRentAmount() = 0;
+	virtual void display() = 0;
 
 private:
 	int price; // price to purchase

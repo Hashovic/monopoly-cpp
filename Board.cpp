@@ -11,7 +11,6 @@
 #include <memory>
 #include <array>
 #include <vector>
-#include <print>
 
 Board::Board()
 	:colorSetCombos(NUM_COLOR_SETS)
@@ -21,45 +20,45 @@ Board::Board()
 void Board::setup(){
 	cards = {
 		std::make_unique<FreeSpace>("Go"),
-		std::make_unique<Property>("Card 01:0", 100, 0, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 01", 100, 0, 50, std::array{10, 20, 30, 40, 500}),
 		std::make_unique<Community>("Community Chest"),
-		std::make_unique<Property>("Card 02:0", 100, 0, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 02", 100, 0, 50, std::array{10, 20, 30, 40, 50}),
 		std::make_unique<Taxes>("Tax 200", 200),
 		std::make_unique<Railroad>("Rail 01", 200, std::array{25, 50, 100, 200}),
-		std::make_unique<Property>("Card 03:1", 100, 1, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 03", 100, 1, 50, std::array{10, 20, 30, 40, 50}),
 		std::make_unique<Community>("Chance"),
-		std::make_unique<Property>("Card 04:1", 100, 1, 50, std::array{10, 20, 30, 40, 50}),
-		std::make_unique<Property>("Card 05:1", 100, 1, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 04", 100, 1, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 05", 100, 1, 50, std::array{10, 20, 30, 40, 50}),
 		std::make_unique<FreeSpace>(jailVisitingName),
-		std::make_unique<Property>("Card 06:2", 100, 2, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 06", 100, 2, 50, std::array{10, 20, 30, 40, 50}),
 		std::make_unique<Utility>("Utility 01", 150, std::array{4, 10}),
-		std::make_unique<Property>("Card 07:2", 100, 2, 50, std::array{10, 20, 30, 40, 50}),
-		std::make_unique<Property>("Card 08:2", 100, 2, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 07", 100, 2, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 08", 100, 2, 50, std::array{10, 20, 30, 40, 50}),
 		std::make_unique<Railroad>("Rail 02", 200, std::array{25, 50, 100, 200}),
-		std::make_unique<Property>("Card 09:3", 100, 3, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 09", 100, 3, 50, std::array{10, 20, 30, 40, 50}),
 		std::make_unique<Community>("Community Chest"),
-		std::make_unique<Property>("Card 10:3", 100, 3, 50, std::array{10, 20, 30, 40, 50}),
-		std::make_unique<Property>("Card 11:3", 100, 3, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 10", 100, 3, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 11", 100, 3, 50, std::array{10, 20, 30, 40, 50}),
 		std::make_unique<FreeSpace>("Free Parking"),
-		std::make_unique<Property>("Card 12:4", 100, 4, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 12", 100, 4, 50, std::array{10, 20, 30, 40, 50}),
 		std::make_unique<Community>("Chance"),
-		std::make_unique<Property>("Card 13:4", 100, 4, 50, std::array{10, 20, 30, 40, 50}),
-		std::make_unique<Property>("Card 14:4", 100, 4, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 13", 100, 4, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 14", 100, 4, 50, std::array{10, 20, 30, 40, 50}),
 		std::make_unique<Railroad>("Rail 03", 200, std::array{25, 50, 100, 200}),
-		std::make_unique<Property>("Card 15:5", 100, 5, 50, std::array{10, 20, 30, 40, 50}),
-		std::make_unique<Property>("Card 16:5", 100, 5, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 15", 100, 5, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 16", 100, 5, 50, std::array{10, 20, 30, 40, 50}),
 		std::make_unique<Utility>("Utility 02", 150, std::array{4, 10}),
-		std::make_unique<Property>("Card 17:5", 100, 5, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 17", 100, 5, 50, std::array{10, 20, 30, 40, 50}),
 		std::make_unique<GoJail>("Go To Jail!"),
-		std::make_unique<Property>("Card 18:6", 100, 6, 50, std::array{10, 20, 30, 40, 50}),
-		std::make_unique<Property>("Card 19:6", 100, 6, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 18", 100, 6, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 19", 100, 6, 50, std::array{10, 20, 30, 40, 50}),
 		std::make_unique<Community>("Community Chest"),
-		std::make_unique<Property>("Card 20:6", 100, 6, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 20", 100, 6, 50, std::array{10, 20, 30, 40, 50}),
 		std::make_unique<Railroad>("Rail 04", 200, std::array{25, 50, 100, 200}),
 		std::make_unique<Community>("Chance"),
-		std::make_unique<Property>("Card 21:7", 100, 7, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 21", 100, 7, 50, std::array{10, 20, 30, 40, 50}),
 		std::make_unique<Taxes>("Tax 100", 100),
-		std::make_unique<Property>("Card 22:7", 100, 7, 50, std::array{10, 20, 30, 40, 50}),
+		std::make_unique<Property>("Card 22", 100, 7, 50, std::array{10, 20, 30, 40, 50}),
 	};
 
 	/*
@@ -176,9 +175,6 @@ std::vector<Railroad*>& Board::getRailroads(){
 
 std::vector<Utility*>& Board::getUtilities(){
 	return utilities;
-}
-
-void Board::display(){
 }
 
 void Board::move(int spaces, Player *player){

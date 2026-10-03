@@ -4,6 +4,8 @@
 #include "../Player.h"
 #include "../Board.h"
 #include "../Game.h"
+#include <print>
+#include <string>
 
 Utility::Utility(
 	std::string name,
@@ -15,11 +17,34 @@ Utility::Utility(
 {}
 
 
+void Utility::display(){
+	char pState = ' ';
+	char mState = ' ';
+	if(whoOwnsMe() == nullptr) pState = '*';
+	if(getMortgageStatus()) mState = '*';
+
+	std::print("\n {:.19} \n", "--------------------------------------");
+	std::print("| {:<17} |\n", getName());
+	std::print("|{:.19}|\n", "=====================================");
+	std::print("|Price:{:>12} | {}\n", getPrice(), pState);
+	std::print("|Mortgage:{:>9} | {}\n", getMortgageValue(), mState);
+	std::print("|{:19}|\n", "");
+	std::print("|{:19}|\n", "Multiplier:");
+	for(int i = 0; i < multiplier.size(); i++){
+		char isActive = ' ';
+		std::string plural = "";
+		if(i > 0) plural = "s";
+		std::print("|{} Util{:6}{:<6} |\n", i+1, plural, "=> " + std::to_string(multiplier[i]) + "x");
+	}
+	std::print("{:.21}\n", "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^");
+}
+
 void Utility::resolve(Player *player, Game *game){
 	Player *owner = whoOwnsMe();
 	int price = getPrice();
 	std::string name = getName();
 	bool isMortgaged = getMortgageStatus();
+	display();
 
 	if(!owner){
 		bool selected = false;
@@ -59,12 +84,10 @@ void Utility::resolve(Player *player, Game *game){
 
 			for(Utility* utilPtr : utils){
 				if (owner == utilPtr->whoOwnsMe()) numUtils++;
-
-				int rentAmount = multiplier[numUtils-1]*game->getLatestDiceRoll();
-				std::cout << "-" << rentAmount << " <> " << player->name << "\n";
-				std::cout << "+" << rentAmount << " <> " << owner->name << "\n";
-				player->giveMoneyTo(rentAmount, *owner);
 			} 
+
+			int rentAmount = multiplier[numUtils-1]*game->getLatestDiceRoll();
+			player->giveMoneyTo(rentAmount, *owner);
 		}
 	}
 	return;

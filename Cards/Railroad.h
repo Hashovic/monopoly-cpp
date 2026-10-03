@@ -17,6 +17,7 @@ public:
 
 	std::array<int, NUM_RAILROADS> rent; // the 4 levels of rent based on number owned
 	
+	void display() override;
 	void resolve(Player* player, Game* game) override;
 };
 

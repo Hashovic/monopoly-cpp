@@ -47,30 +47,30 @@ void test1(Game& game){
 	Player& player2 = game.players[1];
 	Board& board = game.getBoard();
 
-	Property* card1 = dynamic_cast<Property*>(board.cards[1].get());
-	Property* card2 = dynamic_cast<Property*>(board.cards[3].get());
+	Railroad* rail1 = dynamic_cast<Railroad*>(board.cards[5].get());
+	Railroad* rail2 = dynamic_cast<Railroad*>(board.cards[15].get());
+	Utility* util1 = dynamic_cast<Utility*>(board.cards[12].get());
+	Utility* util2 = dynamic_cast<Utility*>(board.cards[28].get());
 
 	// Player2 gets card1
-	card1->resolve(&player1, &game);
+	rail1->resolve(&player1, &game);
+	util1->resolve(&player1, &game);
 
-	// shouldn't work
-	player1.buildHouse(board);
+	rail1->display();
+	util1->display();
 
-	// Player1 get card2
-	card2->resolve(&player1, &game);
+	// rail 1 amount
+	rail1->resolve(&player2, &game);
 	
+	rail2->resolve(&player1, &game);
 
-	player1.buildHouse(board);
-	player1.buildHouse(board);
-	player1.buildHouse(board);
+	// rail 2 amount
+	rail2->resolve(&player2, &game);
 
-	player1.sellHouse(board);
-	player1.sellHouse(board);
+	util1->resolve(&player2, &game);
+	
+	util2->resolve(&player1, &game);
 
-	// Player2 should pay 1 house rent
-	card2->resolve(&player2, &game);
-
-	// Player2 should pay 2 house rent
-	card1->resolve(&player2, &game);
-
+	// util 2 amount
+	util2->resolve(&player2, &game);
 }

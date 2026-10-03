@@ -1,16 +1,9 @@
 
 TODO:
-	> buil(D) and (S)ell and (M)ortgage and (U)nmortgage
-		> Show the amount of money being added or removed from balance for all these actions
-		> ALSO CAN'T BUILD ON PROPERTY WHERE ONE PROP IN COLOR SET IS MORTGAGED
-		> CAN'T MORTGAGE A PROPERTY IF THERE IS A HOUSE ON CARD IN COLOR SET
-			> (isColorSetMortgaged and isColorSetHouse)????
-
-	> Option to do this before and after rolling
-	> Jail Specific Actions
 	> Add commands for
 		> Getting status of game
 		> Get info on other players
+	> Jail Specific Actions
 	> Need to updateColorSetStatus after a trade
 		> Also can't trade if property or property in color set has houses
 

@@ -5,6 +5,7 @@
 #include "../Board.h"
 #include "../Game.h"
 #include "RentableCard.h"
+#include <print>
 
 Railroad::Railroad(
 	std::string name,
@@ -15,12 +16,34 @@ Railroad::Railroad(
 	rent(rent)
 {}
 
+void Railroad::display(){
+	char pState = ' ';
+	char mState = ' ';
+	if(whoOwnsMe() == nullptr) pState = '*';
+	if(getMortgageStatus()) mState = '*';
+
+	std::print("\n {:.19} \n", "--------------------------------------");
+	std::print("| {:<17} |\n", getName());
+	std::print("|{:.19}|\n", "=====================================");
+	std::print("|Price:{:>12} | {}\n", getPrice(), pState);
+	std::print("|Mortgage:{:>9} | {}\n", getMortgageValue(), mState);
+	std::print("|{:19}|\n", "");
+	std::print("|{:19}|\n", "Rent:");
+	for(int i = 0; i < rent.size(); i++){
+		char isActive = ' ';
+		std::string plural = "";
+		if(i > 0) plural = "s";
+		std::print("|{} Railroad{:2}{:<6} |\n", i+1, plural, "=> " + std::to_string(rent[i]));
+	}
+	std::print("{:.21}\n", "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^");
+}
 
 void Railroad::resolve(Player *player, Game *game){
 	Player *owner = whoOwnsMe();
 	int price = getPrice();
 	std::string name = getName();
 	bool isMortgaged = getMortgageStatus();
+	display();
 
 	if(!owner){
 		bool selected = false;
@@ -60,12 +83,9 @@ void Railroad::resolve(Player *player, Game *game){
 
 			for(Railroad* railPtr : railroads){
 				if (owner == railPtr->whoOwnsMe()) numRails++;
-
-				int rentAmount = rent[numRails - 1];
-				std::cout << "-" << rentAmount << " <> " << player->name << "\n";
-				std::cout << "+" << rentAmount << " <> " << owner->name << "\n";
-				player->giveMoneyTo(rentAmount, *owner);
 			}
+			int rentAmount = rent[numRails - 1];
+			player->giveMoneyTo(rentAmount, *owner);
 		}
 	}
 	return;

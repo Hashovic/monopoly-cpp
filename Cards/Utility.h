@@ -18,6 +18,7 @@ public:
 
 	std::array<int, NUM_UTIL> multiplier; //the multiplier based on number owned
 
+	void display() override;
 	void resolve(Player* player, Game* game) override;
 };
 
