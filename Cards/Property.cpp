@@ -64,6 +64,15 @@ int Property::getPricePerHouse(){
 	return pricePerHouse;
 }
 
+// underscore because unused
+int Property::getRentAmount(Game&){
+	int rentAmount;
+	if(isColorSet && numHouses == 0) rentAmount = rent[0]*2;
+	else rentAmount = rent[numHouses];
+
+	return rentAmount;
+}
+
 void Property::display(){
 	char pState = ' ';
 	char mState = ' ';
@@ -151,11 +160,8 @@ void Property::resolve(Player *player, Game *game){
 		// Will occur if you landed on opponent property
 		else {
 			std::cout << "You landed on " << owner->name << "'s property! Pay up!\n";
-			int rentAmount;
-			if(isColorSet && numHouses == 0) rentAmount = rent[0]*2;
-			else rentAmount = rent[numHouses];
 
-			player->giveMoneyTo(rentAmount, *owner);
+			player->giveMoneyTo(getRentAmount(*game), *owner);
 		}
 	}
 	return;

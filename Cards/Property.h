@@ -29,6 +29,7 @@ public:
 	bool checkIsColorSet();
 	void updateColorSetStatus(Game &game);
 
+	int getRentAmount(Game&) override;
 	void display() override;
 	void resolve(Player* player, Game* game) override;
 

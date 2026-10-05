@@ -35,6 +35,8 @@ public:
 	std::vector<Railroad*>& getRailroads();
 	std::vector<Utility*>& getUtilities();
 
+	int getJailSpace();
+
 private:
 	std::string jailVisitingName = "Jail/Visiting";
 	std::vector<Railroad*> railroads;

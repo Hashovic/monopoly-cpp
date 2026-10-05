@@ -79,23 +79,8 @@ void Board::setup(){
 		goJailCard = dynamic_cast<GoJail*>(card.get());
 		if(goJailCard) break;
 	}
-	
 
-	FreeSpace* freeSpace;
-
-	for(int i = 0; i < cards.size(); i++){
-		// Checks whether card is a pointer to a FreeSpace Card
-		freeSpace = dynamic_cast<FreeSpace*>(cards[i].get());
-
-		// Is it not nullptr?
-		if(freeSpace){
-			// Does it have the jailVisitingName?
-			if(freeSpace->getName() == jailVisitingName){
-				goJailCard->setJailSpace(i);
-				break;
-			}
-		}
-	}
+	if(goJailCard) goJailCard->setJailSpace(getJailSpace());
 
 	Property* prop;
 	Railroad* railroad;
@@ -163,6 +148,24 @@ std::vector<Utility*> Board::getPersonalUtils(Player *player){
 
 void Board::addMoney(int amount, Player *player){
 	player->addMoney(amount);
+}
+
+int Board::getJailSpace(){
+	FreeSpace* freeSpace;
+
+	for(int i = 0; i < cards.size(); i++){
+		// Checks whether card is a pointer to a FreeSpace Card
+		freeSpace = dynamic_cast<FreeSpace*>(cards[i].get());
+
+		// Is it not nullptr?
+		if(freeSpace){
+			// Does it have the jailVisitingName?
+			if(freeSpace->getName() == jailVisitingName){
+				return i;
+			}
+		}
+	}
+	return -1;
 }
 
 void Board::removeMoney(int amount, Player *player){

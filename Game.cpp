@@ -45,14 +45,14 @@ void Game::update(){
 
 		std::cout << "(B)alance & Assets, (G)ame state, buil(D), (S)ell, (M)ortgage, (U)nmortgage";
 
-		if(inJail) std::cout << "\nJAIL: (P)ay 50 & Roll or (Enter) to roll 3 times\n";
-		else std::cout << ", or (Enter) to roll: \n";
+		if(inJail) std::cout << "\nJAIL: (P)ay 50 & Roll or (Enter) to roll 3 times: ";
+		else std::cout << ", or (Enter) to roll: ";
 
 		std::getline(std::cin, choice);
 
 		if(choice.empty()) rolled = true;
 		else if(choice == "b" || choice == "B"){
-			curPlayer.displayAssets(board);
+			curPlayer.displayAssets(*this);
 		}
 		else if(choice == "g" || choice == "G"){
 			display();
@@ -129,6 +129,9 @@ void Game::update(){
 			if(curPlayer.getRoundsInJail() >= 3){
 				std::cout << "You've been in jail too long! This isn't free housing!!\n";
 				curPlayer.leaveJail();
+
+				std::cout << "\n" << board.cards[curPlayer.getLocation()]->getName() << "\n";
+				
 				board.move(latestDiceRoll, &curPlayer);
 
 				loc = curPlayer.getLocation();
@@ -296,7 +299,7 @@ void Game::display() {
 			else mort = "No";
 
 			if(owner) ownerName = owner->name; 
-			else ownerName = "N/A";
+			else ownerName = "x";
 
 			std::print("{:<5} {:<17} {:<15} {:<4}", i, rentable->getName() + ":" + csId, ownerName, mort);
 		}
@@ -344,7 +347,7 @@ void Game::displayAssets(){
 
 		} while (choice < 0 || choice > players.size());
 
-		if(choice != 0) players[choice-1].displayAssets(board);
+		if(choice != 0) players[choice-1].displayAssets(*this);
 		std::cin.ignore(10000, '\n');
 	}
 }

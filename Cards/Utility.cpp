@@ -39,6 +39,24 @@ void Utility::display(){
 	std::print("{:.21}\n", "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^");
 }
 
+
+int Utility::getMultiplier(Game& game){
+	std::vector<Utility*>& utils = game.getBoard().getUtilities();
+
+	int numUtils = 0;
+
+	for(Utility* utilPtr : utils){
+		if (whoOwnsMe() == utilPtr->whoOwnsMe()) numUtils++;
+	} 
+
+	if(numUtils) return multiplier[numUtils-1];
+	else return 0;
+}
+
+int Utility::getRentAmount(Game& game){
+	return getMultiplier(game)*game.getLatestDiceRoll();
+}
+
 void Utility::resolve(Player *player, Game *game){
 	Player *owner = whoOwnsMe();
 	int price = getPrice();
@@ -76,18 +94,7 @@ void Utility::resolve(Player *player, Game *game){
 		}
 		else {
 			// Landed on opponent utility
-			Board &board = game->getBoard();
-
-			std::vector<Utility*>& utils = board.getUtilities();
-
-			int numUtils = 0;
-
-			for(Utility* utilPtr : utils){
-				if (owner == utilPtr->whoOwnsMe()) numUtils++;
-			} 
-
-			int rentAmount = multiplier[numUtils-1]*game->getLatestDiceRoll();
-			player->giveMoneyTo(rentAmount, *owner);
+			player->giveMoneyTo(getRentAmount(*game), *owner);
 		}
 	}
 	return;

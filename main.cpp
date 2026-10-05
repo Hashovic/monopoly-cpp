@@ -47,30 +47,9 @@ void test1(Game& game){
 	Player& player2 = game.players[1];
 	Board& board = game.getBoard();
 
-	Railroad* rail1 = dynamic_cast<Railroad*>(board.cards[5].get());
-	Railroad* rail2 = dynamic_cast<Railroad*>(board.cards[15].get());
-	Utility* util1 = dynamic_cast<Utility*>(board.cards[12].get());
-	Utility* util2 = dynamic_cast<Utility*>(board.cards[28].get());
+	Property* prop1 = dynamic_cast<Property*>(board.cards[1].get());
+	Property* prop2 = dynamic_cast<Property*>(board.cards[3].get());
+	Property* prop3 = dynamic_cast<Property*>(board.cards[6].get());
 
-	// Player2 gets card1
-	rail1->resolve(&player1, &game);
-	util1->resolve(&player1, &game);
-
-	rail1->display();
-	util1->display();
-
-	// rail 1 amount
-	rail1->resolve(&player2, &game);
-	
-	rail2->resolve(&player1, &game);
-
-	// rail 2 amount
-	rail2->resolve(&player2, &game);
-
-	util1->resolve(&player2, &game);
-	
-	util2->resolve(&player1, &game);
-
-	// util 2 amount
-	util2->resolve(&player2, &game);
+	player1.goToJail(game.getBoard());
 }

@@ -17,7 +17,10 @@ public:
 	);
 
 	std::array<int, NUM_UTIL> multiplier; //the multiplier based on number owned
+	
+	int getMultiplier(Game& game);
 
+	int getRentAmount(Game& game) override;
 	void display() override;
 	void resolve(Player* player, Game* game) override;
 };

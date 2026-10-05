@@ -38,6 +38,17 @@ void Railroad::display(){
 	std::print("{:.21}\n", "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^");
 }
 
+int Railroad::getRentAmount(Game& game){
+	std::vector<Railroad*>& railroads = game.getBoard().getRailroads();
+
+	int numRails = 0;
+
+	for(Railroad* railPtr : railroads){
+		if (whoOwnsMe() == railPtr->whoOwnsMe()) numRails++;
+	}
+	return rent[numRails - 1];
+}
+
 void Railroad::resolve(Player *player, Game *game){
 	Player *owner = whoOwnsMe();
 	int price = getPrice();
@@ -75,17 +86,7 @@ void Railroad::resolve(Player *player, Game *game){
 		}
 		else {
 			// Landed on opponent railroad
-			Board &board = game->getBoard();
-
-			std::vector<Railroad*>& railroads = board.getRailroads();
-
-			int numRails = 0;
-
-			for(Railroad* railPtr : railroads){
-				if (owner == railPtr->whoOwnsMe()) numRails++;
-			}
-			int rentAmount = rent[numRails - 1];
-			player->giveMoneyTo(rentAmount, *owner);
+			player->giveMoneyTo(getRentAmount(*game), *owner);
 		}
 	}
 	return;

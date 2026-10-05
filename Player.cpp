@@ -9,6 +9,7 @@
 #include "Cards/Utility.h"
 #include "Cards/RentableCard.h"
 #include "Constants.h"
+#include "Game.h"
 
 Player::Player(std::string name, int bal, int loc): name(name), balance(bal), location(loc) {}
 
@@ -242,13 +243,13 @@ void Player::unmortgage(Board& board){
 	}
 
 	if(unmortgageable.empty()){
-		std::cout << "You don't have any properties you can mortgage...\n";
+		std::cout << "You don't have any properties you can unmortgage...\n";
 		completed = true;
 	}
 
 	if(!completed){
 		int choice;
-		std::cout << "\nMortgage Choices: \n";
+		std::cout << "\nUnortgage Choices: \n";
 		std::cout <<  "( 0 ) -> Exit\n";
 		for(int i = 0; i < unmortgageable.size(); i++){
 			std::cout <<  "( " <<  i+1  << " ) -> "<< unmortgageable[i]->getName() << "\n";
@@ -270,7 +271,10 @@ void Player::unmortgage(Board& board){
 	}
 }
 
-void Player::displayAssets(Board& board){
+void Player::displayAssets(Game& game){
+	Board& board = game.getBoard();
+	int len = 0;
+
 	std::cout << "Name: " << name << "\n";
 	std::cout << "Balance: " << balance << "\n";
 	std::cout << "Location: " << board.cards[location]->getName() << "\n";
@@ -282,8 +286,8 @@ void Player::displayAssets(Board& board){
 
 
 	// PROPERTIES
-	if(personalProps.empty()) std::cout << "No Properties Owned\n";
-	else std::cout << "Property Info:\n* = full set\n";
+	if(personalProps.empty()) std::cout << "\nNo Properties Owned\n";
+	else std::cout << "\nProperty Info:\n(* = full set)\n\n";
 
 	std::map<int, std::vector<Property*>> colorMap;
 
@@ -291,44 +295,68 @@ void Player::displayAssets(Board& board){
 		colorMap[prop->getColorSetId()].push_back(prop);
 	}
 
+	// auto infers the type of the map
 	for(auto set: colorMap){
 		std::cout << "Color Set " << set.first << ":";
 
 		int numCardsInSet = set.second.size();
 
 		if(set.second[0]->checkIsColorSet()) std::cout << " *\n";
-		else std::cout << "\n ";
+		else std::cout << "\n";
 
 		for(int i = 0; i < numCardsInSet; i++){
-			std::print("{:.17}\n","_______________________________");
+			std::print(" {:.16}","_______________________________");
 		}
-
-		std::cout << "|";
-		for(int i = 0; i < numCardsInSet; i++){
-			std::print("{:16}|\n", set.second[i]->getName());
-		}
+		std::cout << "\n";
 
 		std::cout << "|";
 		for(int i = 0; i < numCardsInSet; i++){
-			std::print("{:.16}|\n","===============================");
+			std::print("{:16}|", set.second[i]->getName());
 		}
+		std::cout << "\n";
 
 		std::cout << "|";
 		for(int i = 0; i < numCardsInSet; i++){
-			std::print("Price:{:>9} |\n", set.second[i]->getName());
+			std::print("{:.16}|","===============================");
 		}
+		std::cout << "\n";
+
+		std::cout << "|";
+		for(int i = 0; i < numCardsInSet; i++){
+			std::print("Price: {:>8} |", set.second[i]->getPrice());
+		}
+		std::cout << "\n";
 
 		std::cout << "|";
 		for(int i = 0; i < numCardsInSet; i++){
 			std::string mort = "No";
 			if(set.second[i]->getMortgageStatus()) mort = "Yes";
-			std::print("Mort:{:>10} |\n", mort);
+			std::print("Mort: {:>9} |", mort);
 		}
+		std::cout << "\n";
 
 		std::cout << "|";
 		for(int i = 0; i < numCardsInSet; i++){
-			std::print("Rent:{:>10} |\n", "");
+			std::print("Rent: {:>9} |", set.second[i]->getRentAmount(game));
 		}
+		std::cout << "\n";
+
+		std::cout << "|";
+		for(int i = 0; i < numCardsInSet; i++){
+			std::print("#House: {:>7} |", set.second[i]->getNumHouses());
+		}
+		std::cout << "\n";
+
+		std::cout << "|";
+		for(int i = 0; i < numCardsInSet; i++){
+			std::print("$/H: {:>10} |", set.second[i]->getPricePerHouse());
+		}
+		std::cout << "\n";
+
+		for(int i = 0; i < numCardsInSet; i++){
+			std::print("{:.17}","^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^");
+		}
+		std::cout << "^\n";
 
 		std::cout << "\n";
 	}
@@ -336,29 +364,81 @@ void Player::displayAssets(Board& board){
 	// RAILROADS
 	if(personalRails.empty()) std::cout << "No Railroads Owned\n";
 	else {
-		int railsLen = personalRails.size();
-		std::cout << "Railroad Info:\n\n";
-		std::cout << "Num Railroads: " << railsLen << "\n";
-		std::cout << "Rent Received: " << personalRails[0]->rent[railsLen-1] << "\n";
-		std::cout << "Railroads Owned:\n";
-	}
-	for(Railroad* rail: personalRails){
-		std::cout << rail->getName() << "\n";
+		len = personalRails.size();
+		std::cout << "\nRailroads: ("<< personalRails.size() << ")\n";
+		std::cout << "Rent: " << personalRails[0]->getRentAmount(game) << "\n";
 	}
 
+	if(len > 0){
+		for(int i = 0; i < len; i++){
+			std::print(" {:.16}","_______________________________");
+		}
+		std::cout << "\n";
+
+		std::cout << "|";
+		for(int i = 0; i < len; i++){
+			std::print("{:16}|", personalRails[i]->getName());
+		}
+		std::cout << "\n";
+
+		std::cout << "|";
+		for(int i = 0; i < len; i++){
+			std::print("{:.16}|","===============================");
+		}
+		std::cout << "\n";
+
+		std::cout << "|";
+		for(int i = 0; i < len; i++){
+			std::string mort = "No";
+			if(personalRails[i]->getMortgageStatus()) mort = "Yes";
+			std::print("Mort: {:>9} |", mort);
+		}
+		std::cout << "\n";
+
+		for(int i = 0; i < len; i++){
+			std::print("{:.17}","^^^^^^^^^^^^^^^^^^^^^^^^^^");
+		}
+		std::cout << "^\n";
+	}
 	// UTILITIES
 	if(personalUtils.empty()) std::cout << "No Utilities Owned\n";
 	else {
-		int utilsLen = personalUtils.size();
-		std::cout << "Utility Info:\n\n";
-		std::cout << "Num Utils: " << utilsLen << "\n";
-		std::cout << "Rent Received: Roll x " << personalUtils[0]->multiplier[utilsLen-1] << "\n";
-		std::cout << "Utils Owned:\n";
+		len = personalUtils.size();
+		std::cout << "\nUtils: ("<< len << ")\n";
+		std::cout << "Rent: x" << personalUtils[0]->getMultiplier(game) << "\n";
 	}
-	for(Utility* util: personalUtils){
-		std::cout << util->getName() << "\n";
+
+	if(len > 0){
+		for(int i = 0; i < len; i++){
+			std::print(" {:.16}","_______________________________");
+		}
+		std::cout << "\n";
+
+		std::cout << "|";
+		for(int i = 0; i < len; i++){
+			std::print("{:16}|", personalUtils[i]->getName());
+		}
+		std::cout << "\n";
+
+		std::cout << "|";
+		for(int i = 0; i < len; i++){
+			std::print("{:.16}|","===============================");
+		}
+		std::cout << "\n";
+
+		std::cout << "|";
+		for(int i = 0; i < len; i++){
+			std::string mort = "No";
+			if(personalUtils[i]->getMortgageStatus()) mort = "Yes";
+			std::print("Mort: {:>9} |", mort);
+		}
+		std::cout << "\n";
+
+		for(int i = 0; i < len; i++){
+			std::print("{:.17}","^^^^^^^^^^^^^^^^^^^^^^^^^^");
+		}
+		std::cout << "^\n";
 	}
-	std::cout << std::endl;
 }
 
 int Player::getNet(){
@@ -373,7 +453,8 @@ void Player::makeBankrupt(){
 	bankrupt = true;
 }
 
-void Player::goToJail(){
+void Player::goToJail(Board& board){
+	moveTo(board.getJailSpace());
 	inJail = true;
 }
 

@@ -2,6 +2,8 @@
 #include <string>
 #include "Card.h"
 
+class Game;
+
 class RentableCard : public Card {
 public:
 	RentableCard(std::string name, int price);
@@ -18,7 +20,7 @@ public:
 	int getMortgageValue();
 	int getUnmortgageValue();
 
-	virtual int getRentAmount() = 0;
+	virtual int getRentAmount(Game& game) = 0;
 	virtual void display() = 0;
 
 private:

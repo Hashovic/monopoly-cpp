@@ -4,6 +4,8 @@
 #include <vector>
 #include "Board.h"
 
+class Game;
+
 class Player {
 public:
 	Player(std::string name, int bal=1500, int loc=0);
@@ -20,7 +22,7 @@ public:
 	bool isBankrupt();
 	void makeBankrupt();
 
-	void goToJail();
+	void goToJail(Board& board);
 	bool isInJail();
 	void leaveJail();
 	int getRoundsInJail();
@@ -30,7 +32,7 @@ public:
 	void addMoney(int amount);
 	void removeMoney(int amount);
 
-	void displayAssets(Board& board);
+	void displayAssets(Game& game);
 	void buildHouse(Board& board);
 	void sellHouse(Board& board);
 
