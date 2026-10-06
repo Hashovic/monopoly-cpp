@@ -1,8 +1,5 @@
 
 TODO:
-	> Add commands for
-		> Getting status of game
-		> Get info on other players
 	> Jail Specific Actions
 	> Need to updateColorSetStatus after a trade
 		> Also can't trade if property or property in color set has houses

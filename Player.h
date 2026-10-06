@@ -14,6 +14,7 @@ public:
 	void moveTo(int space);
 	int getLocation();
 
+	void trade(Game& game);
 	void transferCard(std::vector<Property*> cards, Player *otherPlayer);
 	void giveMoneyTo(int amount, Player &otherPlayer);
 

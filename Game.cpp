@@ -43,7 +43,7 @@ void Game::update(){
 		bool inJail = curPlayer.isInJail();
 		std::cout << "\nWhat action would you like to perform?\n";
 
-		std::cout << "(B)alance & Assets, (G)ame state, buil(D), (S)ell, (M)ortgage, (U)nmortgage";
+		std::cout << "(B)alance & Assets, (G)ame state, buil(D), (S)ell, (M)ortgage, (U)nmortgage, (T)rade";
 
 		if(inJail) std::cout << "\nJAIL: (P)ay 50 & Roll or (Enter) to roll 3 times: ";
 		else std::cout << ", or (Enter) to roll: ";
@@ -68,6 +68,9 @@ void Game::update(){
 		}
 		else if(choice == "u" || choice == "U"){
 			curPlayer.unmortgage(board);
+		}
+		else if(choice == "t" || choice == "T"){
+			curPlayer.trade(*this);
 		}
 		else if(inJail && (choice == "p" || choice == "P")){
 			curPlayer.removeMoney(leaveJailAmount);
@@ -95,23 +98,18 @@ void Game::update(){
 	}
 	else {
 		bool rolledDoubles = false;
-		int numRolls = 3;
 
-		while(!rolledDoubles && numRolls > 0){
-			dice1 = getRandomInt(1, 6);
-			dice2 = getRandomInt(1, 6);
+		dice1 = getRandomInt(1, 6);
+		dice2 = getRandomInt(1, 6);
 
-			std::cout << "You got " << dice1 << " and " << dice2 << std::endl;
+		std::cout << "You got " << dice1 << " and " << dice2 << std::endl;
 
-			if(dice1 == dice2){
-				rolledDoubles = true;
-				latestDiceRoll = dice1 + dice2;
-				std::cout << "Doubles!\n";
-			}
-			else std::cout << "No doubles.\n";
-
-			numRolls--;
+		if(dice1 == dice2){
+			rolledDoubles = true;
+			latestDiceRoll = dice1 + dice2;
+			std::cout << "Doubles!\n";
 		}
+		else std::cout << "No doubles.\n";
 
 		if(rolledDoubles){
 			curPlayer.leaveJail();
@@ -141,7 +139,7 @@ void Game::update(){
 				board.resolve(loc, &curPlayer, this);
 			}
 			else {
-				std::cout << "Looks like you're stuck in jail for now...\n";
+				std::cout << "Looks like you're staying in jail for now...\n";
 			}
 		}
 	}

@@ -26,6 +26,75 @@ Position        Card      	 Owner       Mort?    Loc
 ...
 
 
+TRADE: (Player1)
+
+LOOP:
+
+Who would you like to trade with
+> Player 2
+> Player 3 *select
+> Player 4
+
+> What would you like to offer
+(0) -> done
+(1) -> Rail01
+(2) -> Rail02
+
+SELECT:
+currently selected: Property02 Property01, ...
+
+--------------- HERE ---------------------
+
+> FOR MONEY JUST ASK ONCE. IF NEGATIVE THEN YOU ARE RECEIVING, POSITIVE YOU ARE GIVING
+> ASK AT END
+
+Amount of money to offer. (current balance = 450)
+> 200
+
+What would you like to receive?
+(0) -> done
+(1) -> Property 01
+(2) -> Property 02
+...
+> _
+
+SELECT:
+currently selected: Property02, Property01, ...
+(-1) -> reset
+(0) -> done
+(1) -> Property 04
+(2) -> Property 05
+...
+
+Amount of money to receive (Player 03 balance = 500 ):
+> 0
+
+Confirm:
+YOU GIVE:
+Property01, Property02, $200
+
+YOU RECEIVE:
+Property04, Property05
+confirm? (Y/n): 
+
+PLAYER03:
+DO YOU ACCEPT THIS OFFER FROM Player01?
+YOU GIVE:
+Property04, Property05
+
+YOU RECEIVE:
+Property01, Property02, $200
+
+confirm? (Y/n/(c)ounter): 
+
+OFFER ACCEPTED
+
+or
+
+OFFER DECLINED
+
+
+
 
 
 CARD DISPLAY:

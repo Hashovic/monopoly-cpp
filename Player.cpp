@@ -25,6 +25,92 @@ void Player::transferCard(std::vector<Property*> cards, Player *otherPlayer){
 	return;
 }
 
+void Player::trade(Game& game){
+	Board& board = game.getBoard();
+	std::array<Player, NUM_PLAYERS> players = game.players;
+	Player* tradeWith;
+
+	std::cout << "Who would you like to trade with?\n";
+
+	std::cout << "(0) -> cancel\n";
+	for(int i = 0; i < players.size(); i++){
+		std::cout << "(" << i+1 << ") -> " << players[i].name << "\n";
+	}
+
+	int choice = -1;
+	do {
+		std::cout << "\nChoose Number > ";
+
+		if(!(std::cin >> choice)){
+			std::cin.clear();
+			std::cin.ignore(10000, '\n');
+			choice = -1;
+		}
+
+	} while (choice < 0 || choice > players.size());
+
+	std::cout << "\n";
+
+	if(choice != 0) tradeWith = &players[choice-1];
+	else {
+		std::cout << "Trade Cancelled\n";
+		return;
+	}
+
+	std::cin.ignore(10000, '\n');
+
+
+	std::vector<Property*> personalProps = board.getPersonalProps(this);
+	std::vector<Property*> personalTrades;
+
+	bool done = false;
+
+	while(!done){
+		std::cout << "Who would you like to offer?\n";
+		std::cout << "Current Selection: ";
+		if(personalTrades.empty()) std::cout << "(NONE)";
+
+		for(int i = 0; i < personalTrades.size(); i++){
+			std:: cout << personalTrades[i]->getName() << " ";
+		}
+
+		std::cout << "\n";
+
+		std::cout << "(0) -> done\n";
+		for(int i = 0; i < personalProps.size(); i++){
+			std::cout << "(" << i+1 << ") -> " << personalProps[i]->getName() << "\n";
+		}
+
+		choice = -2;
+		do {
+			std::cout << "\nChoose Number > ";
+
+			if(!(std::cin >> choice)){
+				std::cin.clear();
+				std::cin.ignore(10000, '\n');
+				choice = -2;
+			}
+
+		} while (choice < -1 || choice > personalProps.size());
+
+		std::cout << "\n";
+
+		if(choice == -1){
+			personalProps.clear();
+		}
+		else if(choice != 0){
+			personalTrades.push_back(personalProps[choice-1]);
+			personalProps.erase(personalProps.begin() + choice - 1);
+		}
+		else {
+			done = true;
+		}
+
+		std::cin.ignore(10000, '\n');
+	}
+
+}
+
 void Player::giveMoneyTo(int amount, Player &otherPlayer){
 	removeMoney(amount);
 	otherPlayer.addMoney(amount);
