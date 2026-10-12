@@ -13,11 +13,11 @@ public:
 		int price,
 		int colorSetId,
 		int pricePerHouse,
-		std::array<int, MAX_HOUSES> rent
+		std::array<int, MAX_HOUSES+1> rent
 	);
 
 
-	std::array<int, MAX_HOUSES> rent; // index 0 = 0 house, 1 = 1 house,...
+	std::array<int, MAX_HOUSES+1> rent; // index 0 = 0 house, 1 = 1 house,...
 	
 	void addHouse();
 	void sellHouse();

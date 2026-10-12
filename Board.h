@@ -8,6 +8,7 @@
 #include "Cards/Property.h"
 #include "Cards/Railroad.h"
 #include "Cards/Utility.h"
+#include "Community/CommunityItem.h"
 #include "Constants.h"
 
 
@@ -24,6 +25,11 @@ public:
 	void move(int spaces, Player *player);
 
 	std::array<std::unique_ptr<Card>, NUM_CARDS> cards; // actual cards
+
+	std::array<std::unique_ptr<CommunityItem>, NUM_COMMUNITY> communityChest;
+	int getCommunityPointer();
+	void incCommunityPointer();
+
 	
 	void resolve(int position, Player* player, Game* game);
 
@@ -40,6 +46,7 @@ public:
 	int getJailSpace();
 
 private:
+	int communityPointer;
 	std::string jailVisitingName = "Jail/Visiting";
 	std::vector<Railroad*> railroads;
 	std::vector<Utility*> utilities;

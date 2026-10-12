@@ -9,11 +9,10 @@
 
 Utility::Utility(
 	std::string name,
-	int price,
-	std::array<int, NUM_UTIL> multiplier
+	int price
 ):
 	RentableCard(name, price),
-	multiplier(multiplier)
+	multiplier {4, 10}
 {}
 
 

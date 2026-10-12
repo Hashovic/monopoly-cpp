@@ -13,7 +13,7 @@ Property::Property(
 	int price,
 	int colorSetId,
 	int pricePerHouse,
-	std::array<int, MAX_HOUSES> rent
+	std::array<int, MAX_HOUSES+1> rent
 ):
 	RentableCard(name, price),
 	colorSetId(colorSetId),

@@ -7,7 +7,7 @@ class Player;
 
 class CommunityToEach: public CommunityItem {
 public:
-	CommunityToEach(std::string title, int amount);
+	CommunityToEach(std::string title, std::string desc, int amount);
 
 	int amount;
 

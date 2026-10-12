@@ -12,8 +12,7 @@ class Utility: public RentableCard {
 public:
 	Utility(
 		std::string name,
-		int price,
-		std::array<int, NUM_UTIL> multiplier
+		int price
 	);
 
 	std::array<int, NUM_UTIL> multiplier; //the multiplier based on number owned

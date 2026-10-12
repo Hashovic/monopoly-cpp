@@ -2,13 +2,13 @@
 #include "../Player.h"
 #include <iostream>
 
-CommunityCollect::CommunityCollect(std::string title, int amount):
-	CommunityItem(title), amount(amount){}
+CommunityCollect::CommunityCollect(std::string title, std::string desc, int amount):
+	CommunityItem(title, desc), amount(amount){}
 
 
 void CommunityCollect::resolve(Player *player, Game *game){
-	std::cout << "You helped a neighbor bring in the groceries. She made you lunch to say thanks!\n";
-	std::cout << "COLLECT $" << amount << ".\n";
+	std::cout << getDesc();
+	std::cout << " COLLECT $" << amount << ".\n";
 
 	player->addMoney(amount);
 }

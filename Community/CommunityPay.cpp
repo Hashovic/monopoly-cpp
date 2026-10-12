@@ -2,13 +2,13 @@
 #include "../Player.h"
 #include <iostream>
 
-CommunityPay::CommunityPay(std::string title, int amount):
-	CommunityItem(title), amount(amount){}
+CommunityPay::CommunityPay(std::string title, std::string desc, int amount):
+	CommunityItem(title, desc), amount(amount){}
 
 
 void CommunityPay::resolve(Player *player, Game *game){
-	std::cout << "You buy a few bags of cookies from the school bake sale!\n";
-	std::cout << "PAY $" << amount << ".\n";
+	std::cout << getDesc();
+	std::cout << " PAY $" << amount << ".\n";
 
 	player->removeMoney(amount);
 }

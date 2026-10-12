@@ -11,8 +11,7 @@ class Railroad: public RentableCard {
 public:
 	Railroad(
 		std::string name,
-		int price,
-		std::array<int, NUM_RAILROADS> rent
+		int price
 	);
 
 	std::array<int, NUM_RAILROADS> rent; // the 4 levels of rent based on number owned

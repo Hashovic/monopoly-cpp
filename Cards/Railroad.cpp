@@ -9,11 +9,10 @@
 
 Railroad::Railroad(
 	std::string name,
-	int price,
-	std::array<int, NUM_RAILROADS> rent
+	int price
 ):
 	RentableCard(name, price),
-	rent(rent)
+	rent {25, 50, 100, 200}
 {}
 
 void Railroad::display(){

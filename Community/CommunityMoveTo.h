@@ -7,7 +7,7 @@ class Player;
 
 class CommunityMoveTo: public CommunityItem {
 public:
-	CommunityMoveTo(std::string title, int location);
+	CommunityMoveTo(std::string title, std::string desc, int location);
 
 	int location;
 

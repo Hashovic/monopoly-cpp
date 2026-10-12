@@ -3,15 +3,24 @@
 #include <iostream>
 #include "../Game.h"
 
-CommunityMoveTo::CommunityMoveTo(std::string title, int location):
-	CommunityItem(title), location(location){}
+CommunityMoveTo::CommunityMoveTo(std::string title, std::string desc, int location):
+	CommunityItem(title, desc), location(location){}
 
 
 void CommunityMoveTo::resolve(Player *player, Game *game){
-	std::cout << "Advance to " << game->getBoard().cards[location]->getName() << ".\n";
+	Board& board = game->getBoard();
+	std::cout << getDesc();
+	std::cout << "ADVANCE TO " << board.cards[location]->getName() << ".\n";
 	std::cout << "If you pass GO, collect $200\n";
 
-	player->moveTo(location);
+	int playerLoc = player->getLocation();
+
+	if(playerLoc <= location){
+		board.move(location - playerLoc, player);
+	}
+	else {
+		board.move(location + NUM_CARDS - playerLoc, player);
+	}
 
 	return;
 }

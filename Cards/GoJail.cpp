@@ -8,7 +8,7 @@ GoJail::GoJail(std::string name):
 
 
 void GoJail::resolve(Player *player, Game *game){
-	std::cout << "You found a wallet and decided not to return it!\n";
+	std::cout << "GO TO JAIL!\n";
 
 	player->goToJail(game->getBoard());
 

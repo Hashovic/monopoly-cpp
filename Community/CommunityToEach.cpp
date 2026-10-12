@@ -3,14 +3,14 @@
 #include "../Game.h"
 #include <iostream>
 
-CommunityToEach::CommunityToEach(std::string title, int amount):
-	CommunityItem(title), amount(amount){}
+CommunityToEach::CommunityToEach(std::string title, std::string desc, int amount):
+	CommunityItem(title, desc), amount(amount){}
 
 void CommunityToEach::resolve(Player *player, Game *game){
 	Player *opponent;
 
-	std::cout << "It's not your birthday!\n";
-	std::cout << "GIVE $" << amount << " TO EACH PLAYER.\n";
+	std::cout << getDesc();
+	std::cout << " GIVE $" << amount << " TO EACH PLAYER.\n";
 
 	for(int i = 0; i < game->players.size(); i++){
 		opponent = &game->players[i];

@@ -2,6 +2,7 @@
 DEBUG TIME:
 game standings can be tied
 trading can be done with more money than one owns
+add valid community chest cards
 
 
 COOL FEATURE:

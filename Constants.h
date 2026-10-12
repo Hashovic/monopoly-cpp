@@ -8,3 +8,4 @@ constexpr int NUM_COLOR_SETS = 8;
 constexpr int NUM_UTIL = 2;
 constexpr int NUM_RAILROADS = 4;
 constexpr int MAX_TRADE_AMOUNT = 10000;
+constexpr int GO_MONEY = 200;

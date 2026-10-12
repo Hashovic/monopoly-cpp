@@ -7,7 +7,7 @@ class Player;
 
 class CommunityPay: public CommunityItem {
 public:
-	CommunityPay(std::string title, int amount);
+	CommunityPay(std::string title, std::string desc, int amount);
 
 	int amount;
 

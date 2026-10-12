@@ -3,15 +3,15 @@
 #include "../Game.h"
 #include <iostream>
 
-CommunityFromEach::CommunityFromEach(std::string title, int amount):
-	CommunityItem(title), amount(amount){}
+CommunityFromEach::CommunityFromEach(std::string title, std::string desc, int amount):
+	CommunityItem(title, desc), amount(amount){}
 
 
 void CommunityFromEach::resolve(Player *player, Game *game){
 	Player *opponent;
 
-	std::cout << "It's your birthday!\n";
-	std::cout << "COLLECT $" << amount << " FROM EACH PLAYER.\n";
+	std::cout << getDesc();
+	std::cout << " COLLECT $" << amount << " FROM EACH PLAYER.\n";
 
 
 	for(int i = 0; i < game->players.size(); i++){
