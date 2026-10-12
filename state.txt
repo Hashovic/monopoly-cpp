@@ -43,9 +43,8 @@ Who would you like to trade with
 SELECT:
 currently selected: Property02 Property01, ...
 
---------------- HERE ---------------------
 
-> FOR MONEY JUST ASK ONCE. IF NEGATIVE THEN YOU ARE RECEIVING, POSITIVE YOU ARE GIVING
+> FOR MONEY JUST ASK ONCE. IF NEGATIVE THEN YOU ARE GIVING, POSITIVE YOU ARE TAKING
 > ASK AT END
 
 Amount of money to offer. (current balance = 450)
@@ -58,6 +57,7 @@ What would you like to receive?
 ...
 > _
 
+
 SELECT:
 currently selected: Property02, Property01, ...
 (-1) -> reset
@@ -65,6 +65,8 @@ currently selected: Property02, Property01, ...
 (1) -> Property 04
 (2) -> Property 05
 ...
+
+--------------- HERE ---------------------
 
 Amount of money to receive (Player 03 balance = 500 ):
 > 0

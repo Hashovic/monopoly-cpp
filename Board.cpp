@@ -4,6 +4,7 @@
 #include "Cards/FreeSpace.h"
 #include "Cards/GoJail.h"
 #include "Cards/Railroad.h"
+#include "Cards/RentableCard.h"
 #include "Cards/Taxes.h"
 #include "Cards/Utility.h"
 #include "Constants.h"
@@ -141,6 +142,36 @@ std::vector<Utility*> Board::getPersonalUtils(Player *player){
 		if(prop != nullptr && prop->whoOwnsMe() == player){
 			personal.push_back(prop);
 		}
+	}
+
+	return personal;
+}
+
+std::vector<RentableCard*> Board::getPersonalTradeable(Player *player){
+	std::vector<RentableCard*> personal;
+
+	for(std::unique_ptr<Card>& card: cards){
+		RentableCard* prop = dynamic_cast<RentableCard*>(card.get());
+
+		if(prop != nullptr && prop->whoOwnsMe() == player){
+			Property* isProperty = dynamic_cast<Property*>(card.get());
+			if(isProperty){
+				if(isProperty->getNumHouses() == 0) personal.push_back(prop);
+			}
+			else personal.push_back(prop);
+		}
+	}
+
+	return personal;
+}
+
+std::vector<RentableCard*> Board::getPersonal(Player *player){
+	std::vector<RentableCard*> personal;
+
+	for(std::unique_ptr<Card>& card: cards){
+		RentableCard* prop = dynamic_cast<RentableCard*>(card.get());
+
+		if(prop != nullptr && prop->whoOwnsMe() == player) personal.push_back(prop);
 	}
 
 	return personal;

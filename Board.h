@@ -30,6 +30,8 @@ public:
 	std::vector<Property*> getPersonalProps(Player *player);
 	std::vector<Railroad*> getPersonalRails(Player *player);
 	std::vector<Utility*> getPersonalUtils(Player *player);
+	std::vector<RentableCard*> getPersonalTradeable(Player *player);
+	std::vector<RentableCard*> getPersonal(Player *player);
 
 	std::vector<Property*>& getColorSetCombo(int colorSetId);
 	std::vector<Railroad*>& getRailroads();

@@ -36,7 +36,9 @@ int main(int argc, char* argv[]){
 		game.update();
 	}
 
-	std::cout << "Game Over!";
+	game.getStandings();
+
+	std::cout << "\nGame Over!\n";
 
 	return 0;
 }
@@ -50,6 +52,11 @@ void test1(Game& game){
 	Property* prop1 = dynamic_cast<Property*>(board.cards[1].get());
 	Property* prop2 = dynamic_cast<Property*>(board.cards[3].get());
 	Property* prop3 = dynamic_cast<Property*>(board.cards[6].get());
+
+	prop1->resolve(&player1, &game);
+	prop2->resolve(&player1, &game);
+	prop3->resolve(&player2, &game);
+
 
 	player1.goToJail(game.getBoard());
 }

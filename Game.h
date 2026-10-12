@@ -1,11 +1,9 @@
 #pragma once
-#include <array>
 
 #include "Board.h"
 #include "Player.h"
 #include "Cards/RentableCard.h"
 
-#include "Constants.h"
 
 class Game {
 public:
@@ -14,7 +12,11 @@ public:
 	void setup();
 	void update();
 	bool isOver();
-	std::array<Player, NUM_PLAYERS> players;
+	void endGame();
+
+	std::vector<Player> players;
+	void getStandings();
+	void checkBankrupt();
 
 	Board& getBoard();
 	void display();
@@ -27,6 +29,7 @@ public:
 
 private:
 	Board board;
+	bool gameEnd = false;
 	int turn = 0;
 	int latestDiceRoll = 0;
 	int leaveJailAmount = 50;

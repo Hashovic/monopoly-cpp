@@ -1,8 +1,7 @@
 
-TODO:
-	> Jail Specific Actions
-	> Need to updateColorSetStatus after a trade
-		> Also can't trade if property or property in color set has houses
+DEBUG TIME:
+game standings can be tied
+trading can be done with more money than one owns
 
 
 COOL FEATURE:

@@ -38,7 +38,7 @@ void Game::update(){
 
 	std::cout << "\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n";
 	std::cout << curPlayer.name << ": ($" << curPlayer.getBalance() << ")\n";
-	while(!rolled){
+	while(!rolled && !gameEnd){
 		std::string choice;
 		bool inJail = curPlayer.isInJail();
 		std::cout << "\nWhat action would you like to perform?\n";
@@ -52,7 +52,7 @@ void Game::update(){
 
 		if(choice.empty()) rolled = true;
 		else if(choice == "b" || choice == "B"){
-			curPlayer.displayAssets(*this);
+			displayAssets();
 		}
 		else if(choice == "g" || choice == "G"){
 			display();
@@ -144,11 +144,13 @@ void Game::update(){
 		}
 	}
 
+	checkBankrupt();
+	
 	bool finished = false;
-	while(!finished){
+	while(!finished && !gameEnd){
 		std::string choice;
 		std::cout << "\nWhat action would you like to perform?\n";
-		std::cout << "(B)alance & Assets, (G)ame state, buil(D), (S)ell, (M)ortgage, (U)nmortgage or (Enter) to finish: ";
+		std::cout << "(B)alance & Assets, (G)ame state, buil(D), (S)ell, (M)ortgage, (U)nmortgage, (T)rade or (Enter) to finish: ";
 		std::getline(std::cin, choice);
 
 		if(choice.empty()) finished = true;
@@ -170,11 +172,73 @@ void Game::update(){
 		else if(choice == "u" || choice == "U"){
 			curPlayer.unmortgage(board);
 		}
+		else if(choice == "t" || choice == "T"){
+			curPlayer.trade(*this);
+		}
 	}
-	
+
 	turn++;
 
 	return;
+}
+
+void Game::getStandings(){
+	std::vector<Player*> standings;
+	for(Player p: players){
+		int net = p.getNet(board);
+		if(standings.empty()) standings.push_back(&p);
+		else{
+			for(int i = 0; i < standings.size(); i++){
+				if(standings[i]->getNet(board) >= net) standings.insert(standings.begin()+i, &p);
+			}
+		}
+	}
+
+	for(int i = 0; i < standings.size(); i++){
+		if(i == 0) {
+			std::cout << "YOUR CHAMPION IS " << standings[i]->name << ". CONGRATS!\n";
+		}
+		else if(i == 1) {
+			std::cout << "2nd PLACE: " << standings[i]->name << ".\n";
+		}
+		else if(i == 0) {
+			std::cout << "3rd PLACE: " << standings[i]->name << ".\n";
+		}
+		else {
+			std::cout << i+1 << "th PLACE: " << standings[i]->name << ".\n";
+		}
+	}
+}
+
+void Game::checkBankrupt(){
+	for(Player p: players){
+		if(p.getBalance() < 0 && p.checkIfBankrupt(board)){
+			std::cout << p.name << " WENT BANKRUPT! GAME OVER!!!\n";
+			endGame();
+			return;
+		}
+
+		while(p.getBalance() < 0){
+			std::string choice;
+			std::cout << "\nLooks like you're in a bit of debt (" << p.getBalance() << "):\n";
+			std::cout << "(G)ive up, (B)alance & Assets, (S)ell Houses, (M)ortgage Properties: \n";
+			std::getline(std::cin, choice);
+
+			if(choice == "g" || choice == "G"){
+				p.makeBankrupt();
+				endGame();
+			}
+			else if(choice == "b" || choice == "B"){
+				p.displayAssets(*this);
+			}
+			else if(choice == "s" || choice == "S"){
+				p.sellHouse(board);
+			}
+			else if(choice == "m" || choice == "M"){
+				p.mortgage(board);
+			}
+		}
+	}
 }
 
 void Game::runAuction(RentableCard& card){
@@ -251,7 +315,11 @@ void Game::runAuction(RentableCard& card){
 }
 
 bool Game::isOver(){
-	return false;
+	return gameEnd;
+}
+
+void Game::endGame(){
+	gameEnd = true;
 }
 
 int Game::getTurn(){

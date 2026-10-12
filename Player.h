@@ -15,13 +15,14 @@ public:
 	int getLocation();
 
 	void trade(Game& game);
-	void transferCard(std::vector<Property*> cards, Player *otherPlayer);
+	void transferCards(std::vector<RentableCard*> cards, Player *otherPlayer);
 	void giveMoneyTo(int amount, Player &otherPlayer);
 
-	int getNet(); // balance with all sellable assets (for bankruptcy check)
+	int getNet(Board& board); // balance with all sellable assets (for bankruptcy check)
 
 	bool isBankrupt();
 	void makeBankrupt();
+	bool checkIfBankrupt(Board& board);
 
 	void goToJail(Board& board);
 	bool isInJail();

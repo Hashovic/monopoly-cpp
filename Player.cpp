@@ -21,20 +21,47 @@ int Player::getLocation(){
 	return location;
 }
 
-void Player::transferCard(std::vector<Property*> cards, Player *otherPlayer){
-	return;
+bool Player::checkIfBankrupt(Board& board){
+	int money = balance;
+
+	std::vector<Property*> props = board.getPersonalProps(this);
+	std::vector<RentableCard*> cards = board.getPersonal(this);
+
+	for(Property* prop: props){
+		money += prop->getNumHouses() * prop->getPricePerHouse() / 2;
+	}
+
+	for(RentableCard* card: cards){
+		money += card->getMortgageValue();
+	}
+
+	return money < 0;
+}
+
+void Player::transferCards(std::vector<RentableCard*> cards, Player *otherPlayer){
+	for(RentableCard* card: cards) {
+		card->changeOwnershipTo(otherPlayer);
+	}
 }
 
 void Player::trade(Game& game){
 	Board& board = game.getBoard();
-	std::array<Player, NUM_PLAYERS> players = game.players;
+	std::vector<Player*> players;
+
+	for(int i = 0; i < game.players.size(); i++){
+		Player* player = &game.players[i];
+		if(player != this){
+			players.push_back(player);
+		}
+	}
+
 	Player* tradeWith;
 
 	std::cout << "Who would you like to trade with?\n";
 
 	std::cout << "(0) -> cancel\n";
 	for(int i = 0; i < players.size(); i++){
-		std::cout << "(" << i+1 << ") -> " << players[i].name << "\n";
+		std::cout << "(" << i+1 << ") -> " << players[i]->name << "\n";
 	}
 
 	int choice = -1;
@@ -51,22 +78,23 @@ void Player::trade(Game& game){
 
 	std::cout << "\n";
 
-	if(choice != 0) tradeWith = &players[choice-1];
+	if(choice != 0) tradeWith = players[choice-1];
 	else {
 		std::cout << "Trade Cancelled\n";
+		std::cin.ignore(10000, '\n');
 		return;
 	}
 
 	std::cin.ignore(10000, '\n');
 
 
-	std::vector<Property*> personalProps = board.getPersonalProps(this);
-	std::vector<Property*> personalTrades;
+	std::vector<RentableCard*> personalProps = board.getPersonalTradeable(this);
+	std::vector<RentableCard*> personalTrades;
 
 	bool done = false;
 
 	while(!done){
-		std::cout << "Who would you like to offer?\n";
+		std::cout << "What would you like to offer?\n";
 		std::cout << "Current Selection: ";
 		if(personalTrades.empty()) std::cout << "(NONE)";
 
@@ -76,6 +104,7 @@ void Player::trade(Game& game){
 
 		std::cout << "\n";
 
+		std::cout << "(-1) -> reset\n";
 		std::cout << "(0) -> done\n";
 		for(int i = 0; i < personalProps.size(); i++){
 			std::cout << "(" << i+1 << ") -> " << personalProps[i]->getName() << "\n";
@@ -91,12 +120,15 @@ void Player::trade(Game& game){
 				choice = -2;
 			}
 
-		} while (choice < -1 || choice > personalProps.size());
+		} while (choice < -1 || (choice != -1 && choice > personalProps.size()));
 
 		std::cout << "\n";
 
 		if(choice == -1){
-			personalProps.clear();
+			for(RentableCard* c: personalTrades){
+				personalProps.push_back(c);
+			}
+			personalTrades.clear();
 		}
 		else if(choice != 0){
 			personalTrades.push_back(personalProps[choice-1]);
@@ -109,6 +141,164 @@ void Player::trade(Game& game){
 		std::cin.ignore(10000, '\n');
 	}
 
+	std::vector<RentableCard*> otherProps = board.getPersonalTradeable(tradeWith);
+	std::vector<RentableCard*> otherTrades;
+
+	done = false;
+
+	while(!done){
+		std::cout << "What would you like to receive?\n";
+		std::cout << "Current Selection: ";
+		if(otherTrades.empty()) std::cout << "(NONE)";
+
+		for(int i = 0; i < otherTrades.size(); i++){
+			std:: cout << otherTrades[i]->getName() << " ";
+		}
+
+		std::cout << "\n";
+
+		std::cout << "(-1) -> reset\n";
+		std::cout << "(0) -> done\n";
+		for(int i = 0; i < otherProps.size(); i++){
+			std::cout << "(" << i+1 << ") -> " << otherProps[i]->getName() << "\n";
+		}
+
+		choice = -2;
+		do {
+			std::cout << "\nChoose Number > ";
+
+			if(!(std::cin >> choice)){
+				std::cin.clear();
+				std::cin.ignore(10000, '\n');
+				choice = -2;
+			}
+
+
+		} while (choice < -1 || choice > otherProps.size());
+
+		std::cout << "\n";
+
+		if(choice == -1){
+			for(RentableCard* o: otherTrades){
+				otherProps.push_back(o);
+			}
+			otherTrades.clear();
+		}
+		else if(choice != 0){
+			otherTrades.push_back(otherProps[choice-1]);
+			otherProps.erase(otherProps.begin() + choice - 1);
+		}
+		else {
+			done = true;
+		}
+
+		std::cin.ignore(10000, '\n');
+	}
+
+	int cash = MAX_TRADE_AMOUNT;
+
+	std::cout << "Amount of money (negative for giving; positive for receiving):\n";
+
+	do {
+		std::cout << "> ";
+
+		if(!(std::cin >> cash)){
+			std::cin.clear();
+			std::cin.ignore(10000, '\n');
+		}
+
+	} while (cash > MAX_TRADE_AMOUNT && cash < -1*MAX_TRADE_AMOUNT);
+
+	std::cout << "\n";
+
+	std::cin.ignore(10000, '\n');
+
+	done = false;
+	bool cancelled = false;
+
+	while(!done){
+		std::string confirm;
+		std::cout << "Confirmation:\n";
+		std::cout << "You GIVE:\n";
+		for(RentableCard* give: personalTrades){
+			std::cout << give->getName() << ", ";
+		}
+		if(cash < 0) std::cout << "$" << -1*cash << "\n";
+		else std::cout << "$0\n";
+
+
+		std::cout << "You RECEIVE:\n";
+		for(RentableCard* receive: otherTrades){
+			std::cout << receive->getName() << ", ";
+		}
+		if(cash > 0) std::cout << "$" << cash << "\n";
+		else std::cout << "$0\n";
+
+		std::cout << "confirm? (Y/n): ";
+		std::getline(std::cin, confirm);
+
+		if(confirm.empty() || confirm == "Y" || confirm == "y"){
+			done = true;
+		}
+		else if(confirm == "N" || confirm == "n"){
+			done = true;
+			cancelled = true;
+		}
+
+		std::cout << "\n";
+	}
+
+	done = false;
+	bool accepted = false;
+
+	while(!done){
+		if(!cancelled){
+			std::cout << tradeWith->name << ":\n";
+			std::cout << "Do you accept this trade offer from " << name << "?\n";
+			std::string confirm;
+			std::cout << "You GIVE:\n";
+			for(RentableCard* receive: otherTrades){
+				std::cout << receive->getName() << ", ";
+			}
+			if(cash > 0) std::cout << "$" << cash << "\n";
+			else std::cout << "$0\n";
+
+
+			std::cout << "You RECEIVE:\n";
+			for(RentableCard* give: personalTrades){
+				std::cout << give->getName() << ", ";
+			}
+			if(cash < 0) std::cout << "$" << -1*cash << "\n";
+			else std::cout << "$0\n";
+
+
+			std::cout << "confirm? (Y/n): ";
+			std::getline(std::cin, confirm);
+
+			if(confirm.empty() || confirm == "Y" || confirm == "y"){
+				accepted = true;
+				transferCards(personalTrades, tradeWith);
+				tradeWith->transferCards(otherTrades, this);
+
+				if(cash < 0) giveMoneyTo(-1*cash, *tradeWith);
+				else if(cash > 0) tradeWith->giveMoneyTo(cash, *this);
+
+				done = true;
+			}
+			else if(confirm == "N" || confirm == "n"){
+				done = true;
+			}
+
+			std::cout << "\n";
+
+		}
+		else std::cout << "CANCELLED TRADE!!!\n";
+	}
+
+	if(!cancelled){
+		if(accepted) std::cout << "OFFER ACCEPTED\n";
+		else std::cout << "OFFER REJECTED\n";
+	}
 }
 
 void Player::giveMoneyTo(int amount, Player &otherPlayer){
@@ -527,7 +717,30 @@ void Player::displayAssets(Game& game){
 	}
 }
 
-int Player::getNet(){
+int Player::getNet(Board& board){
+	int net = balance;
+
+	std::vector<Property*> props = board.getPersonalProps(this);
+	std::vector<Railroad*> rails = board.getPersonalRails(this);
+	std::vector<Utility*> utils = board.getPersonalUtils(this);
+
+	for(Property* prop: props) {
+		if(prop->getMortgageStatus()) net += prop->getMortgageValue();
+		else net += prop->getPrice();
+
+		net += prop->getNumHouses() * prop->getPricePerHouse();
+	}
+
+	for(Railroad* rail: rails) {
+		if(rail->getMortgageStatus()) net += rail->getMortgageValue();
+		else net += rail->getPrice();
+	}
+
+	for(Utility* util: utils) {
+		if(util->getMortgageStatus()) net += util->getMortgageValue();
+		else net += util->getPrice();
+	}
+
 	return 0;
 }
 
