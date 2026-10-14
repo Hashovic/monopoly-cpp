@@ -3,8 +3,8 @@
 #include "../Game.h"
 #include <iostream>
 
-CommunityFromEach::CommunityFromEach(std::string title, std::string desc, int amount):
-	CommunityItem(title, desc), amount(amount){}
+CommunityFromEach::CommunityFromEach(std::string desc, int amount):
+	CommunityItem(desc), amount(amount){}
 
 
 void CommunityFromEach::resolve(Player *player, Game *game){

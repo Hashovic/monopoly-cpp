@@ -41,6 +41,14 @@ public:
 	void mortgage(Board& board);
 	void unmortgage(Board& board);
 
+	void incGetOutOfJailFree();
+	void decGetOutOfJailFree();
+	int getGetOutOfJailFree();
+
+
+	void setCommunityMulti();
+	void resetCommunityMulti();
+	int getCommunityMulti();
 
 private:
 	int balance;
@@ -48,4 +56,6 @@ private:
 	bool inJail = false;
 	int roundsInJail = 0;
 	bool bankrupt = false;
+	int numGetOutOfJailFree = 0;
+	int communityMulti = 1;
 };

@@ -7,10 +7,11 @@ class Player;
 
 class CommunityPay: public CommunityItem {
 public:
-	CommunityPay(std::string title, std::string desc, int amount);
-
-	int amount;
+	CommunityPay(std::string desc, int amount);
 
 	void resolve(Player* player, Game* game) override;
+
+private:
+	int amount;
 };
 

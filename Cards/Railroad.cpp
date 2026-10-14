@@ -85,7 +85,8 @@ void Railroad::resolve(Player *player, Game *game){
 		}
 		else {
 			// Landed on opponent railroad
-			player->giveMoneyTo(getRentAmount(*game), *owner);
+			player->giveMoneyTo(getRentAmount(*game)*(player->getCommunityMulti()), *owner);
+			player->resetCommunityMulti();
 		}
 	}
 	return;

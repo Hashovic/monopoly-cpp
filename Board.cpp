@@ -9,7 +9,13 @@
 #include "Cards/Utility.h"
 #include "Community/CommunityCollect.h"
 #include "Community/CommunityFromEach.h"
+#include "Community/CommunityGetOut.h"
+#include "Community/CommunityGoJail.h"
+#include "Community/CommunityItem.h"
+#include "Community/CommunityMoveBack.h"
 #include "Community/CommunityMoveTo.h"
+#include "Community/CommunityMoveToRail.h"
+#include "Community/CommunityMoveToUtil.h"
 #include "Community/CommunityPay.h"
 #include "Community/CommunityPerHouseHotel.h"
 #include "Community/CommunityToEach.h"
@@ -20,6 +26,7 @@
 #include <vector>
 #include <random>
 #include <algorithm>
+#include <iostream>
 
 Board::Board()
 	:colorSetCombos(NUM_COLOR_SETS)
@@ -109,38 +116,38 @@ void Board::setup(){
 	}
 
 	communityChest = {
-		std::make_unique<CommunityCollect>("Title 01", "", 100),
-		std::make_unique<CommunityCollect>("Title 02", "", 50),
-		std::make_unique<CommunityCollect>("Title 03", "", 10),
-		std::make_unique<CommunityPay>("Title 04", "", 50),
-		std::make_unique<CommunityFromEach>("Title 05", "", 10),
-		std::make_unique<CommunityCollect>("Title 06", "", 20),
-		std::make_unique<CommunityCollect>("Title 07", "", 100),
-		std::make_unique<CommunityCollect>("Title 08", "", 100),
-		std::make_unique<CommunityPay>("Title 09", "", 100),
-		std::make_unique<CommunityCollect>("Title 10", "", 200),
-		std::make_unique<CommunityCollect>("Title 11", "", 50),
-		std::make_unique<CommunityPerHouseHotel>("Title 12", "", 40, 50),
-		std::make_unique<CommunityCollect>("Title 13", "", 25),
-		std::make_unique<CommunityCollect>("Title 01", "", 100),
-		std::make_unique<CommunityCollect>("Title 02", "", 50),
-		std::make_unique<CommunityCollect>("Title 03", "", 10),
-		std::make_unique<CommunityPay>("Title 04", "", 50),
-		std::make_unique<CommunityFromEach>("Title 05", "", 10),
-		std::make_unique<CommunityCollect>("Title 06", "", 20),
-		std::make_unique<CommunityCollect>("Title 07", "", 100),
-		std::make_unique<CommunityCollect>("Title 08", "", 100),
-		std::make_unique<CommunityPay>("Title 09", "", 100),
-		std::make_unique<CommunityCollect>("Title 10", "", 200),
-		std::make_unique<CommunityCollect>("Title 11", "", 50),
-		std::make_unique<CommunityPerHouseHotel>("Title 12", "", 40, 50),
-		std::make_unique<CommunityCollect>("Title 13", "", 25),
-		std::make_unique<CommunityCollect>("Title 27", "", 100),
-		std::make_unique<CommunityCollect>("Title 28", "", 100),
-		std::make_unique<CommunityCollect>("Title 29", "", 100),
-		std::make_unique<CommunityCollect>("Title 30", "", 100),
-		std::make_unique<CommunityCollect>("Title 31", "", 100),
-		std::make_unique<CommunityCollect>("Title 32", "", 100),
+		std::make_unique<CommunityMoveToRail>("Funny Msg 1!"),
+		std::make_unique<CommunityMoveToRail>("Funny Msg 2!"),
+		std::make_unique<CommunityMoveToUtil>("Funny Msg 3!"),
+		std::make_unique<CommunityPerHouseHotel>("Funny Msg 4!", 25, 100),
+		std::make_unique<CommunityPerHouseHotel>("Funny Msg 5!", 40, 115),
+		std::make_unique<CommunityToEach>("Funny Msg 6!", 50),
+		std::make_unique<CommunityFromEach>("Funny Msg 7!", 10),
+		std::make_unique<CommunityCollect>("Funny Msg 8!", 50),
+		std::make_unique<CommunityCollect>("Funny Msg 9!", 100),
+		std::make_unique<CommunityCollect>("Funny Msg 10!", 150),
+		std::make_unique<CommunityCollect>("Funny Msg 11!", 100),
+		std::make_unique<CommunityCollect>("Funny Msg 12!", 25),
+		std::make_unique<CommunityCollect>("Funny Msg 13!", 20),
+		std::make_unique<CommunityCollect>("Funny Msg 14!", 200),
+		std::make_unique<CommunityCollect>("Funny Msg 15!", 10),
+		std::make_unique<CommunityCollect>("Funny Msg 16!", 100),
+		std::make_unique<CommunityCollect>("Funny Msg 17!", 50),
+		std::make_unique<CommunityPay>("Funny Msg 18!", 15),
+		std::make_unique<CommunityPay>("Funny Msg 19!", 50),
+		std::make_unique<CommunityPay>("Funny Msg 20!", 100),
+		std::make_unique<CommunityPay>("Funny Msg 21!", 50),
+		std::make_unique<CommunityMoveTo>("Funny Msg 22!", 0),
+		std::make_unique<CommunityMoveTo>("Funny Msg 23!", 0),
+		std::make_unique<CommunityMoveTo>("Funny Msg 24!", cards.size()-1),
+		std::make_unique<CommunityMoveBack>("Funny Msg 25!", 3),
+		std::make_unique<CommunityGoJail>("Funny Msg 26!"),
+		std::make_unique<CommunityGoJail>("Funny Msg 27!"),
+		std::make_unique<CommunityGetOut>("Funny Msg 28!"),
+		std::make_unique<CommunityGetOut>("Funny Msg 29!"),
+		std::make_unique<CommunityMoveTo>("Funny Msg 30!", getJailSpace()+1),
+		std::make_unique<CommunityMoveTo>("Funny Msg 31!", 5),
+		std::make_unique<CommunityMoveTo>("Funny Msg 32!", 24),
 	};
 
 	// https://en.cppreference.com/cpp/algorithm/random_shuffle
@@ -269,18 +276,19 @@ std::vector<Utility*>& Board::getUtilities(){
 	return utilities;
 }
 
-void Board::move(int spaces, Player *player){
-	int loc = player->getLocation();
+void Board::move(int spaces, Player& player, Game& game){
+	int loc = player.getLocation();
 	loc += spaces;
 
 	if(loc >= NUM_CARDS){
 		loc %= NUM_CARDS;
-		player->addMoney(GO_MONEY);
+		std::cout << "You passed GO!\n";
+		player.addMoney(GO_MONEY);
 	}
 
-	player->moveTo(loc);
-}
+	player.moveTo(loc);
 
-void Board::resolve(int pos, Player *player, Game *game){
-	cards[pos]->resolve(player, game);
+	std::cout << "You are now at position: " << loc << "\n";
+
+	cards[player.getLocation()]->resolve(&player, &game);
 }

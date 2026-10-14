@@ -778,6 +778,30 @@ int Player::getBalance(){
 	return balance;
 }
 
+void Player::incGetOutOfJailFree(){
+	numGetOutOfJailFree++;
+}
+
+void Player::decGetOutOfJailFree(){
+	numGetOutOfJailFree--;
+}
+
+int Player::getGetOutOfJailFree(){
+	return numGetOutOfJailFree;
+}
+
+void Player::setCommunityMulti(){
+	communityMulti = 2;
+}
+
+void Player::resetCommunityMulti(){
+	communityMulti = 1;
+}
+
+int Player::getCommunityMulti(){
+	return communityMulti;
+}
+
 void Player::addMoney(int amount){
 	std::cout << "+" << amount << " <> " << name << "\n";
 	balance += amount;

@@ -24,162 +24,23 @@ Game::Game()
 
 void Game::setup(){
 	board.setup();
-
-	return;
 }
 
 void Game::update(){
-	int dice1, dice2;
-	int loc;
-	bool rolled = false;
-
 	// Reference; Kind of like a pointer but references the actual object so no need for ->
 	Player& curPlayer = players[turn % NUM_PLAYERS];
 
 	std::cout << "\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n";
 	std::cout << curPlayer.name << ": ($" << curPlayer.getBalance() << ")\n";
-	while(!rolled && !gameEnd){
-		std::string choice;
-		bool inJail = curPlayer.isInJail();
-		std::cout << "\nWhat action would you like to perform?\n";
 
-		std::cout << "(B)alance & Assets, (G)ame state, buil(D), (S)ell, (M)ortgage, (U)nmortgage, (T)rade";
-
-		if(inJail) std::cout << "\nJAIL: (P)ay 50 & Roll or (Enter) to roll 3 times: ";
-		else std::cout << ", or (Enter) to roll: ";
-
-		std::getline(std::cin, choice);
-
-		if(choice.empty()) rolled = true;
-		else if(choice == "b" || choice == "B"){
-			displayAssets();
-		}
-		else if(choice == "g" || choice == "G"){
-			display();
-		}
-		else if(choice == "d" || choice == "D"){
-			curPlayer.buildHouse(board);
-		}
-		else if(choice == "s" || choice == "S"){
-			curPlayer.sellHouse(board);
-		}
-		else if(choice == "m" || choice == "M"){
-			curPlayer.mortgage(board);
-		}
-		else if(choice == "u" || choice == "U"){
-			curPlayer.unmortgage(board);
-		}
-		else if(choice == "t" || choice == "T"){
-			curPlayer.trade(*this);
-		}
-		else if(inJail && (choice == "p" || choice == "P")){
-			curPlayer.removeMoney(leaveJailAmount);
-			curPlayer.leaveJail();
-			rolled = true;
-		}
-	}
-
-	if(!curPlayer.isInJail()){
-		dice1 = getRandomInt(1, 6);
-		dice2 = getRandomInt(1, 6);
-
-		// used for utility rent
-		latestDiceRoll = dice1 + dice2;
-
-		std::cout << "You got " << dice1 << " and " << dice2 << std::endl;
-
-		board.move(latestDiceRoll, &curPlayer);
-
-		loc = curPlayer.getLocation();
-
-		std::cout << "You are now at position: " << loc << "\n";
-
-		board.resolve(loc, &curPlayer, this);
-	}
-	else {
-		bool rolledDoubles = false;
-
-		dice1 = getRandomInt(1, 6);
-		dice2 = getRandomInt(1, 6);
-
-		std::cout << "You got " << dice1 << " and " << dice2 << std::endl;
-
-		if(dice1 == dice2){
-			rolledDoubles = true;
-			latestDiceRoll = dice1 + dice2;
-			std::cout << "Doubles!\n";
-		}
-		else std::cout << "No doubles.\n";
-
-		if(rolledDoubles){
-			curPlayer.leaveJail();
-			board.move(latestDiceRoll, &curPlayer);
-
-			loc = curPlayer.getLocation();
-
-			std::cout << "You are now at position: " << loc << "\n";
-
-			board.resolve(loc, &curPlayer, this);
-		}
-		else{
-			curPlayer.incRoundsInJail();
-
-			if(curPlayer.getRoundsInJail() >= 3){
-				std::cout << "You've been in jail too long! This isn't free housing!!\n";
-				curPlayer.leaveJail();
-
-				std::cout << "\n" << board.cards[curPlayer.getLocation()]->getName() << "\n";
-				
-				board.move(latestDiceRoll, &curPlayer);
-
-				loc = curPlayer.getLocation();
-
-				std::cout << "You are now at position: " << loc << "\n";
-
-				board.resolve(loc, &curPlayer, this);
-			}
-			else {
-				std::cout << "Looks like you're staying in jail for now...\n";
-			}
-		}
-	}
+	playTurn(curPlayer, false);
+	numRolledDoubles = 0;
 
 	checkBankrupt();
 	
-	bool finished = false;
-	while(!finished && !gameEnd){
-		std::string choice;
-		std::cout << "\nWhat action would you like to perform?\n";
-		std::cout << "(B)alance & Assets, (G)ame state, buil(D), (S)ell, (M)ortgage, (U)nmortgage, (T)rade or (Enter) to finish: ";
-		std::getline(std::cin, choice);
-
-		if(choice.empty()) finished = true;
-		else if(choice == "b" || choice == "B"){
-			displayAssets();
-		}
-		else if(choice == "g" || choice == "G"){
-			display();
-		}
-		else if(choice == "d" || choice == "D"){
-			curPlayer.buildHouse(board);
-		}
-		else if(choice == "s" || choice == "S"){
-			curPlayer.sellHouse(board);
-		}
-		else if(choice == "m" || choice == "M"){
-			curPlayer.mortgage(board);
-		}
-		else if(choice == "u" || choice == "U"){
-			curPlayer.unmortgage(board);
-		}
-		else if(choice == "t" || choice == "T"){
-			curPlayer.trade(*this);
-		}
-	}
+	playTurn(curPlayer, true);
 
 	turn++;
-
-	return;
 }
 
 void Game::getStandings(){
@@ -195,13 +56,16 @@ void Game::getStandings(){
 	}
 
 	for(int i = 0; i < standings.size(); i++){
+		int tieOffset = 0;
+		bool tie = false;
+
 		if(i == 0) {
 			std::cout << "YOUR CHAMPION IS " << standings[i]->name << ". CONGRATS!\n";
 		}
 		else if(i == 1) {
 			std::cout << "2nd PLACE: " << standings[i]->name << ".\n";
 		}
-		else if(i == 0) {
+		else if(i == 2) {
 			std::cout << "3rd PLACE: " << standings[i]->name << ".\n";
 		}
 		else {
@@ -330,6 +194,10 @@ int Game::getLatestDiceRoll(){
 	return latestDiceRoll;
 }
 
+void Game::setLatestDiceRoll(int roll){
+	latestDiceRoll = roll;
+}
+
 
 Board& Game::getBoard() {
 	return board;
@@ -418,7 +286,130 @@ void Game::displayAssets(){
 	}
 }
 
-int getRandomInt(int min, int max){
+void Game::playTurn(Player& player, bool finalDecision){
+	bool finished = false;
+
+	while(!finished && !gameEnd){
+		std::string choice;
+		bool inJail = player.isInJail();
+		std::cout << "\nWhat action would you like to perform?\n";
+
+		std::cout << "(B)alance & Assets, (G)ame state, buil(D), (S)ell, (M)ortgage, (U)nmortgage, (T)rade";
+
+		if(!finalDecision){
+			if(inJail){
+				std::cout << "\nJAIL: (P)ay 50 & Roll";
+				int numGetOutFree = player.getGetOutOfJailFree();
+				if(numGetOutFree > 0){
+					std::cout << ", use get out of jail (F)ree card (" << numGetOutFree << ")";
+				}
+				std::cout << " or (Enter) to roll for doubles: ";
+			}
+			else std::cout << ", or (Enter) to roll: ";
+		}
+		else {
+			std::cout << ", or (Enter) to finish: ";
+		}
+
+		std::getline(std::cin, choice);
+
+		if(choice.empty()){
+			finished = true;
+			if(!finalDecision){
+				rollDice(player);
+				if(numRolledDoubles != 0){
+					finished = false;
+				}
+			}
+		}
+		else if(choice == "b" || choice == "B"){
+			displayAssets();
+		}
+		else if(choice == "g" || choice == "G"){
+			display();
+		}
+		else if(choice == "d" || choice == "D"){
+			player.buildHouse(board);
+		}
+		else if(choice == "s" || choice == "S"){
+			player.sellHouse(board);
+		}
+		else if(choice == "m" || choice == "M"){
+			player.mortgage(board);
+		}
+		else if(choice == "u" || choice == "U"){
+			player.unmortgage(board);
+		}
+		else if(choice == "t" || choice == "T"){
+			player.trade(*this);
+		}
+		else if(!finalDecision && inJail && (choice == "p" || choice == "P")){
+			player.removeMoney(leaveJailAmount);
+			player.leaveJail();
+			finished = true;
+			rollDice(player);
+		}
+		else if(!finalDecision && inJail && (choice == "f" || choice == "F")){
+			player.decGetOutOfJailFree();
+			player.leaveJail();
+			finished = true;
+			rollDice(player);
+		}
+	}
+}
+
+void Game::rollDice(Player& player){
+	int dice1, dice2;
+	int loc;
+
+	dice1 = getRandomInt(1, 6);
+	dice2 = getRandomInt(1, 6);
+
+	latestDiceRoll = dice1 + dice2;
+
+	std::cout << "You got " << dice1 << " and " << dice2 << std::endl;
+
+	if(!player.isInJail()){
+		if(dice1 == dice2){
+			numRolledDoubles+=1;
+			std::cout << "Doubles!\n";
+		}
+
+		if(numRolledDoubles >= 3){
+			std::cout << "That's a bit too lucky... GO TO JAIL\n";
+			player.goToJail(board);
+			numRolledDoubles = 0;
+		}
+		else{
+			board.move(latestDiceRoll, player, *this);
+		}
+	}
+	else {
+		if(dice1 == dice2){
+			std::cout << "Doubles!\n";
+			player.leaveJail();
+			board.move(latestDiceRoll, player, *this);
+		}
+		else{
+			std::cout << "No doubles.\n";
+			player.incRoundsInJail();
+
+			if(player.getRoundsInJail() >= 3){
+				std::cout << "You've been in jail too long! This isn't free housing!!\n";
+				player.leaveJail();
+
+				std::cout << "\n" << board.cards[player.getLocation()]->getName() << "\n";
+				
+				board.move(latestDiceRoll, player, *this);
+			}
+			else {
+				std::cout << "Looks like you're staying in jail for now...\n";
+			}
+		}
+	}
+}
+
+int Game::getRandomInt(int min, int max){
 	// https://en.cppreference.com/cpp/numeric/random/uniform_int_distribution
 	// static allows it to persist for subsequent calls (gets rid of minor overhead of constantly instantiating a generator)
 	static std::random_device rd;

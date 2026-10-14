@@ -24,13 +24,19 @@ public:
 
 	int getTurn();
 	int getLatestDiceRoll();
+	void setLatestDiceRoll(int roll);
 
 	void runAuction(RentableCard& card);
+
+	void rollDice(Player& player);
+	void playTurn(Player& player, bool finalDecision);
+	int getRandomInt(int min, int max);
 
 private:
 	Board board;
 	bool gameEnd = false;
 	int turn = 0;
+	int numRolledDoubles = 0;
 	int latestDiceRoll = 0;
 	int leaveJailAmount = 50;
 };

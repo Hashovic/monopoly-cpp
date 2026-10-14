@@ -22,7 +22,7 @@ public:
 
 	void setup();
 
-	void move(int spaces, Player *player);
+	void move(int spaces, Player &player, Game& game);
 
 	std::array<std::unique_ptr<Card>, NUM_CARDS> cards; // actual cards
 
@@ -31,7 +31,7 @@ public:
 	void incCommunityPointer();
 
 	
-	void resolve(int position, Player* player, Game* game);
+	void resolve(Player* player, Game* game);
 
 	std::vector<Property*> getPersonalProps(Player *player);
 	std::vector<Railroad*> getPersonalRails(Player *player);

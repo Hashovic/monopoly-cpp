@@ -2,8 +2,8 @@
 #include "../Player.h"
 #include <iostream>
 
-CommunityCollect::CommunityCollect(std::string title, std::string desc, int amount):
-	CommunityItem(title, desc), amount(amount){}
+CommunityCollect::CommunityCollect(std::string desc, int amount):
+	CommunityItem(desc), amount(amount){}
 
 
 void CommunityCollect::resolve(Player *player, Game *game){

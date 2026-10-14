@@ -2,8 +2,8 @@
 #include "../Player.h"
 #include <iostream>
 
-CommunityPay::CommunityPay(std::string title, std::string desc, int amount):
-	CommunityItem(title, desc), amount(amount){}
+CommunityPay::CommunityPay(std::string desc, int amount):
+	CommunityItem(desc), amount(amount){}
 
 
 void CommunityPay::resolve(Player *player, Game *game){

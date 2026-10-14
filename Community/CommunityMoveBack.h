@@ -7,7 +7,7 @@ class Player;
 
 class CommunityMoveBack: public CommunityItem {
 public:
-	CommunityMoveBack(std::string title, std::string desc, int location);
+	CommunityMoveBack(std::string desc, int spaces);
 
 	int spaces;
 

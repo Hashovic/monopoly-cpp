@@ -6,7 +6,7 @@ class Game;
 
 class CommunityItem {
 public:
-	CommunityItem(std::string title, std::string desc);
+	CommunityItem(std::string desc);
 
 	std::string getTitle();
 	std::string getDesc();
@@ -16,7 +16,6 @@ public:
 	virtual ~CommunityItem() = default;
 
 private:
-	std::string title;
 	std::string desc;
 };
 

@@ -93,7 +93,10 @@ void Utility::resolve(Player *player, Game *game){
 		}
 		else {
 			// Landed on opponent utility
-			player->giveMoneyTo(getRentAmount(*game), *owner);
+			if(player->getCommunityMulti() == 2) player->giveMoneyTo(game->getLatestDiceRoll()*multiplier[multiplier.size()-1], *owner);
+			else player->giveMoneyTo(getRentAmount(*game), *owner);
+
+			player->resetCommunityMulti();
 		}
 	}
 	return;

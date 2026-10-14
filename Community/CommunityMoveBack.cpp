@@ -4,8 +4,8 @@
 #include "../Game.h"
 #include "../Constants.h"
 
-CommunityMoveBack::CommunityMoveBack(std::string title, std::string desc, int spaces):
-	CommunityItem(title, desc), spaces(spaces){}
+CommunityMoveBack::CommunityMoveBack(std::string desc, int spaces):
+	CommunityItem(desc), spaces(spaces){}
 
 
 void CommunityMoveBack::resolve(Player *player, Game *game){
@@ -16,6 +16,10 @@ void CommunityMoveBack::resolve(Player *player, Game *game){
 	if(newLoc < 0) newLoc += NUM_CARDS;
 
 	player->moveTo(newLoc);
+
+	std::cout << "You are now at position: " << newLoc << "\n";
+
+	game->getBoard().resolve(player, game);
 
 	return;
 }
