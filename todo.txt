@@ -1,12 +1,1 @@
-
-DEBUG TIME:
-trading can be done with more money than one owns
-	> Neet to be able to trade GOJF cards
-
-
-COOL FEATURE:
-
-JUST END THE GAME WHEN FIRST PERSON GOES BANKRUPT (stop long tedious games)
-	> Afterwards just count up all your assets and whoever has the most assets wins
-	> If there is a tie (somehow) the person with the most valuable prop (or the prop further down) wins
-	> (Ignoring this) game standings can be tied
+BUGS:

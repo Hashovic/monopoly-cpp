@@ -36,6 +36,8 @@ void CommunityMoveToUtil::resolve(Player *player, Game *game){
 		}
 	}
 
+	playerLoc = player->getLocation();
+
 	std::cout << "Rolling Dice...\n";
 	int dice1 = game->getRandomInt(1, 6);
 	int dice2 = game->getRandomInt(1, 6);

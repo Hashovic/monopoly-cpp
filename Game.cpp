@@ -16,8 +16,7 @@ Game::Game()
 		Player("Player 02"),
 		Player("Player 03"),
 		Player("Player 04")
-	},
-	leaveJailAmount(50)
+	}
 {
 	setup();
 }
@@ -37,7 +36,7 @@ void Game::update(){
 	numRolledDoubles = 0;
 
 	checkBankrupt();
-	
+
 	playTurn(curPlayer, true);
 
 	turn++;
@@ -45,13 +44,20 @@ void Game::update(){
 
 void Game::getStandings(){
 	std::vector<Player*> standings;
-	for(Player p: players){
+	for(Player& p: players){
 		int net = p.getNet(board);
+		std::cout << "\n\n\nNET: " << net << "  " << p.name;
 		if(standings.empty()) standings.push_back(&p);
 		else{
+			bool added = false;
 			for(int i = 0; i < standings.size(); i++){
-				if(standings[i]->getNet(board) >= net) standings.insert(standings.begin()+i, &p);
+				if(standings[i]->getNet(board) <= net){
+					standings.insert(standings.begin()+i, &p);
+					added = true;
+					break;
+				}
 			}
+			if(!added) standings.push_back(&p);
 		}
 	}
 
@@ -60,7 +66,7 @@ void Game::getStandings(){
 		bool tie = false;
 
 		if(i == 0) {
-			std::cout << "YOUR CHAMPION IS " << standings[i]->name << ". CONGRATS!\n";
+			std::cout << "\nYOUR CHAMPION IS " << standings[i]->name << ". CONGRATS!\n";
 		}
 		else if(i == 1) {
 			std::cout << "2nd PLACE: " << standings[i]->name << ".\n";
@@ -138,7 +144,7 @@ void Game::runAuction(RentableCard& card){
 
 		auctionPlayerName = auctionPlayer->name;
 		std::cout << "The bid is currently $" << bid << "\n";
-		std::cout << auctionPlayerName << " what would you like to bid (0 for fold): ";
+		std::cout << auctionPlayerName << " (balance: $" << auctionPlayer->getBalance() << ")\nWhat would you like to bid (0 for fold): ";
 
 		// https://www.w3schools.com/cpp/cpp_input_validation.asp
 		if(!(std::cin >> bidAttempt)){
@@ -226,7 +232,7 @@ void Game::display() {
 			std::string ownerName;
 
 			if(isProp){
-				csId = std::to_string(isProp->getColorSetId());
+				csId = ":" + std::to_string(isProp->getColorSetId());
 			}
 
 			if(rentable->getMortgageStatus()) mort = "Yes";
@@ -235,7 +241,7 @@ void Game::display() {
 			if(owner) ownerName = owner->name; 
 			else ownerName = "x";
 
-			std::print("{:<5} {:<17} {:<15} {:<4}", i, rentable->getName() + ":" + csId, ownerName, mort);
+			std::print("{:<5} {:<17} {:<15} {:<4}", i, rentable->getName() + csId, ownerName, mort);
 		}
 		else {
 			std::print("{:<5} {:<17} {:<15} {:<4}", i, board.cards[i]->getName(), "N/A", "N/A");
@@ -344,16 +350,21 @@ void Game::playTurn(Player& player, bool finalDecision){
 			player.trade(*this);
 		}
 		else if(!finalDecision && inJail && (choice == "p" || choice == "P")){
-			player.removeMoney(leaveJailAmount);
+			player.removeMoney(JAIL_LEAVE_FEE);
 			player.leaveJail();
 			finished = true;
 			rollDice(player);
 		}
 		else if(!finalDecision && inJail && (choice == "f" || choice == "F")){
-			player.decGetOutOfJailFree();
-			player.leaveJail();
-			finished = true;
-			rollDice(player);
+			if(player.getGetOutOfJailFree() > 0){
+				player.decGetOutOfJailFree();
+				player.leaveJail();
+				finished = true;
+				rollDice(player);
+			}
+			else{
+				std::cout << "You don't have any GOJF cards :(\n";
+			}
 		}
 	}
 }
@@ -373,6 +384,9 @@ void Game::rollDice(Player& player){
 		if(dice1 == dice2){
 			numRolledDoubles+=1;
 			std::cout << "Doubles!\n";
+		}
+		else{
+			numRolledDoubles = 0;
 		}
 
 		if(numRolledDoubles >= 3){
@@ -396,6 +410,7 @@ void Game::rollDice(Player& player){
 
 			if(player.getRoundsInJail() >= 3){
 				std::cout << "You've been in jail too long! This isn't free housing!!\n";
+				player.removeMoney(JAIL_LEAVE_FEE);
 				player.leaveJail();
 
 				std::cout << "\n" << board.cards[player.getLocation()]->getName() << "\n";

@@ -38,5 +38,4 @@ private:
 	int turn = 0;
 	int numRolledDoubles = 0;
 	int latestDiceRoll = 0;
-	int leaveJailAmount = 50;
 };

@@ -58,6 +58,7 @@ void Railroad::resolve(Player *player, Game *game){
 	if(!owner){
 		bool selected = false;
 		std::string choice;
+		player->resetCommunityMulti();
 		do {
 			std::cout << "Would you like to (P)urchase or (A)uction "<< getName() << ": ";
 			std::getline(std::cin, choice);
@@ -78,13 +79,17 @@ void Railroad::resolve(Player *player, Game *game){
 	}
 	else {
 		if(owner == player){
+			player->resetCommunityMulti();
 			std::cout << "Looks like you landed on your own card!\n";
 		}
 		else if(isMortgaged){
+			player->resetCommunityMulti();
 			std::cout << "This railroad has been mortgaged.\n";
 		}
 		else {
 			// Landed on opponent railroad
+			std::cout << "You landed on " << owner->name << "'s railroad! Pay up!\n";
+
 			player->giveMoneyTo(getRentAmount(*game)*(player->getCommunityMulti()), *owner);
 			player->resetCommunityMulti();
 		}

@@ -47,16 +47,25 @@ void test1(Game& game){
 	// Test with player 1
 	Player& player1 = game.players[0];
 	Player& player2 = game.players[1];
+	Player& player3 = game.players[2];
+	Player& player4 = game.players[3];
 	Board& board = game.getBoard();
 
-	Property* prop1 = dynamic_cast<Property*>(board.cards[1].get());
-	Property* prop2 = dynamic_cast<Property*>(board.cards[3].get());
-	Property* prop3 = dynamic_cast<Property*>(board.cards[6].get());
+	player1.addMoney(3000);
+	player2.removeMoney(1440);
+	player2.goToJail(board);
+	player3.removeMoney(1400);
+	player3.goToJail(board);
+	player4.removeMoney(1420);
+	player4.goToJail(board);
+
+	game.getStandings();
+
+	Property* prop1 = dynamic_cast<Property*>(board.cards[16].get());
+	Property* prop2 = dynamic_cast<Property*>(board.cards[18].get());
+	Property* prop3 = dynamic_cast<Property*>(board.cards[19].get());
 
 	prop1->resolve(&player1, &game);
 	prop2->resolve(&player1, &game);
-	prop3->resolve(&player2, &game);
-
-
-	player1.goToJail(game.getBoard());
+	prop3->resolve(&player1, &game);
 }

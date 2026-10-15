@@ -2,7 +2,9 @@
 #include "../Player.h"
 #include <iostream>
 #include "../Game.h"
+#include "../Board.h"
 #include "../Constants.h"
+#include "../Cards/Card.h"
 
 CommunityMoveBack::CommunityMoveBack(std::string desc, int spaces):
 	CommunityItem(desc), spaces(spaces){}
@@ -19,7 +21,5 @@ void CommunityMoveBack::resolve(Player *player, Game *game){
 
 	std::cout << "You are now at position: " << newLoc << "\n";
 
-	game->getBoard().resolve(player, game);
-
-	return;
+	game->getBoard().cards[player->getLocation()]->resolve(player, game);
 }

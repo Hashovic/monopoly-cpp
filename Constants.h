@@ -9,3 +9,4 @@ constexpr int NUM_UTIL = 2;
 constexpr int NUM_RAILROADS = 4;
 constexpr int MAX_TRADE_AMOUNT = 10000;
 constexpr int GO_MONEY = 200;
+constexpr int JAIL_LEAVE_FEE = 50;

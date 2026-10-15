@@ -35,6 +35,8 @@ bool Player::checkIfBankrupt(Board& board){
 		money += card->getMortgageValue();
 	}
 
+	if(money < 0) balance = money;
+
 	return money < 0;
 }
 
@@ -87,7 +89,6 @@ void Player::trade(Game& game){
 
 	std::cin.ignore(10000, '\n');
 
-
 	std::vector<RentableCard*> personalProps = board.getPersonalTradeable(this);
 	std::vector<RentableCard*> personalTrades;
 
@@ -139,6 +140,35 @@ void Player::trade(Game& game){
 		}
 
 		std::cin.ignore(10000, '\n');
+	}
+
+	int numGOJFoffered = 0;
+	done = false;
+	while(!done){
+		if(numGetOutOfJailFree > 0){
+			std::cout << "How many Get Out of Jail Free Cards would you like to offer? (you own: "<< numGetOutOfJailFree <<"):\n";
+			std::cout << "Amount > ";
+			choice = -1;
+			do {
+				std::cout << "\nChoose Number > ";
+
+				if(!(std::cin >> choice)){
+					std::cin.clear();
+					std::cin.ignore(10000, '\n');
+					choice = -1;
+				}
+
+			} while (choice < 0 || (choice > numGetOutOfJailFree));
+
+			numGOJFoffered = choice;
+			done = true;
+
+			std::cout << "\n";
+			std::cin.ignore(10000, '\n');
+		}
+		else{
+			done = true;
+		}
 	}
 
 	std::vector<RentableCard*> otherProps = board.getPersonalTradeable(tradeWith);
@@ -195,9 +225,43 @@ void Player::trade(Game& game){
 		std::cin.ignore(10000, '\n');
 	}
 
+	int numGOJFreceived = 0;
+	done = false;
+	while(!done){
+		int otherNumGOJF = tradeWith->getGetOutOfJailFree();
+		if(otherNumGOJF > 0){
+			std::cout << "How many Get Out of Jail Free Cards would you like to receive? (they own: "<< otherNumGOJF <<")\n";
+			std::cout << "Amount > ";
+			choice = -1;
+			do {
+				std::cout << "\nChoose Number > ";
+
+				if(!(std::cin >> choice)){
+					std::cin.clear();
+					std::cin.ignore(10000, '\n');
+					choice = -1;
+				}
+
+			} while (choice < 0 || (choice > otherNumGOJF));
+
+			numGOJFreceived = choice;
+			done = true;
+
+			std::cout << "\n";
+			std::cin.ignore(10000, '\n');
+		}
+		else{
+			done = true;
+		}
+	}
+
 	int cash = MAX_TRADE_AMOUNT;
+	int myBalance = getBalance();
+	int otherBalance = tradeWith->getBalance();
 
 	std::cout << "Amount of money (negative for giving; positive for receiving):\n";
+	std::cout << "You have: " << myBalance << "\n";
+	std::cout << tradeWith->name << " has: " << otherBalance << "\n";
 
 	do {
 		std::cout << "> ";
@@ -206,8 +270,7 @@ void Player::trade(Game& game){
 			std::cin.clear();
 			std::cin.ignore(10000, '\n');
 		}
-
-	} while (cash > MAX_TRADE_AMOUNT && cash < -1*MAX_TRADE_AMOUNT);
+	} while (cash > otherBalance || cash < -1*myBalance);
 
 	std::cout << "\n";
 
@@ -225,6 +288,9 @@ void Player::trade(Game& game){
 		}
 		if(cash < 0) std::cout << "$" << -1*cash << "\n";
 		else std::cout << "$0\n";
+		if(numGOJFoffered > 0){
+			std::cout << numGOJFoffered << " Get Out of Jail Free Cards\n";
+		}
 
 
 		std::cout << "You RECEIVE:\n";
@@ -233,6 +299,9 @@ void Player::trade(Game& game){
 		}
 		if(cash > 0) std::cout << "$" << cash << "\n";
 		else std::cout << "$0\n";
+		if(numGOJFreceived > 0){
+			std::cout << numGOJFreceived << " Get Out of Jail Free Cards\n";
+		}
 
 		std::cout << "confirm? (Y/n): ";
 		std::getline(std::cin, confirm);
@@ -262,6 +331,9 @@ void Player::trade(Game& game){
 			}
 			if(cash > 0) std::cout << "$" << cash << "\n";
 			else std::cout << "$0\n";
+			if(numGOJFreceived > 0){
+				std::cout << numGOJFreceived << " Get Out of Jail Free Cards\n";
+			}
 
 
 			std::cout << "You RECEIVE:\n";
@@ -270,7 +342,9 @@ void Player::trade(Game& game){
 			}
 			if(cash < 0) std::cout << "$" << -1*cash << "\n";
 			else std::cout << "$0\n";
-
+			if(numGOJFoffered > 0){
+				std::cout << numGOJFoffered << " Get Out of Jail Free Cards\n";
+			}
 
 			std::cout << "confirm? (Y/n): ";
 			std::getline(std::cin, confirm);
@@ -283,11 +357,16 @@ void Player::trade(Game& game){
 				if(cash < 0) giveMoneyTo(-1*cash, *tradeWith);
 				else if(cash > 0) tradeWith->giveMoneyTo(cash, *this);
 
+				if(numGOJFoffered > 0){
+					transferGOJF(numGOJFoffered, *tradeWith);
+				}
+				else if(numGOJFreceived > 0){
+					tradeWith->transferGOJF(numGOJFreceived, *this);
+				}
+
 				done = true;
 			}
-			else if(confirm == "N" || confirm == "n"){
-				done = true;
-			}
+			else if(confirm == "N" || confirm == "n") done = true;
 
 			std::cout << "\n";
 
@@ -304,6 +383,13 @@ void Player::trade(Game& game){
 void Player::giveMoneyTo(int amount, Player &otherPlayer){
 	removeMoney(amount);
 	otherPlayer.addMoney(amount);
+}
+
+void Player::transferGOJF(int amount, Player& otherPlayer){
+	for(int i = 0; i < amount; i++){
+		decGetOutOfJailFree();
+		otherPlayer.incGetOutOfJailFree();
+	}
 }
 
 void Player::buildHouse(Board& board){
@@ -740,8 +826,12 @@ int Player::getNet(Board& board){
 		if(util->getMortgageStatus()) net += util->getMortgageValue();
 		else net += util->getPrice();
 	}
+	
+	for(int i = 0; i < getGetOutOfJailFree(); i++){
+		net += JAIL_LEAVE_FEE;
+	}
 
-	return 0;
+	return net;
 }
 
 bool Player::isBankrupt(){

@@ -11,7 +11,7 @@ CommunityMoveToRail::CommunityMoveToRail(std::string desc):
 void CommunityMoveToRail::resolve(Player *player, Game *game){
 	Board& board = game->getBoard();
 	std::cout << getDesc();
-	std::cout << " ADVANCE TO THE NEAREST RAILROAD.\nIF UNOWNED YOU MAY BUY IT.\nIF OWNED PAY OWNER TWICE THE RENT THEY ARE OTHERWISE DUE";
+	std::cout << " ADVANCE TO THE NEAREST RAILROAD.\nIF UNOWNED YOU MAY BUY IT.\nIF OWNED PAY OWNER TWICE THE RENT THEY ARE OTHERWISE DUE\n";
 
 	int playerLoc = player->getLocation();
 
@@ -35,6 +35,8 @@ void CommunityMoveToRail::resolve(Player *player, Game *game){
 			}
 		}
 	}
+
+	playerLoc = player->getLocation();
 
 	player->setCommunityMulti();
 	if(playerLoc <= location){

@@ -66,6 +66,7 @@ void Utility::resolve(Player *player, Game *game){
 	if(!owner){
 		bool selected = false;
 		std::string choice;
+		player->resetCommunityMulti();
 		do {
 			std::cout << "Would you like to (P)urchase or (A)uction "<< getName() << ": ";
 			std::getline(std::cin, choice);
@@ -87,12 +88,16 @@ void Utility::resolve(Player *player, Game *game){
 	else {
 		if(owner == player){
 			std::cout << "Looks like you landed on your own card!\n";
+			player->resetCommunityMulti();
 		}
 		else if(isMortgaged){
 			std::cout << "This utility has been mortgaged.\n";
+			player->resetCommunityMulti();
 		}
 		else {
 			// Landed on opponent utility
+			std::cout << "You landed on " << owner->name << "'s utility! Pay up!\n";
+
 			if(player->getCommunityMulti() == 2) player->giveMoneyTo(game->getLatestDiceRoll()*multiplier[multiplier.size()-1], *owner);
 			else player->giveMoneyTo(getRentAmount(*game), *owner);
 

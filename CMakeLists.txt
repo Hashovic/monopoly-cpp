@@ -24,8 +24,13 @@ add_executable(monopoly
 	Cards/Utility.cpp
 	Community/CommunityCollect.cpp
 	Community/CommunityFromEach.cpp
+	Community/CommunityGetOut.cpp
+	Community/CommunityGoJail.cpp
 	Community/CommunityItem.cpp
+	Community/CommunityMoveBack.cpp
 	Community/CommunityMoveTo.cpp
+	Community/CommunityMoveToRail.cpp
+	Community/CommunityMoveToUtil.cpp
 	Community/CommunityPay.cpp
 	Community/CommunityPerHouseHotel.cpp
 	Community/CommunityToEach.cpp

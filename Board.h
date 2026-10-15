@@ -30,9 +30,6 @@ public:
 	int getCommunityPointer();
 	void incCommunityPointer();
 
-	
-	void resolve(Player* player, Game* game);
-
 	std::vector<Property*> getPersonalProps(Player *player);
 	std::vector<Railroad*> getPersonalRails(Player *player);
 	std::vector<Utility*> getPersonalUtils(Player *player);

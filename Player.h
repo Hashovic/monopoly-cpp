@@ -44,6 +44,7 @@ public:
 	void incGetOutOfJailFree();
 	void decGetOutOfJailFree();
 	int getGetOutOfJailFree();
+	void transferGOJF(int amount, Player& otherPlayer);
 
 
 	void setCommunityMulti();
