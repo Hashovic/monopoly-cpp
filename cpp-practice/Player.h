@@ -18,7 +18,7 @@ public:
 	void transferCards(std::vector<RentableCard*> cards, Player *otherPlayer);
 	void giveMoneyTo(int amount, Player &otherPlayer);
 
-	int getNet(Board& board); // balance with all sellable assets (for bankruptcy check)
+	int getNet(Board& board);
 
 	bool isBankrupt();
 	void makeBankrupt();

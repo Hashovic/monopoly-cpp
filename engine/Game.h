@@ -1,5 +1,10 @@
+#pragma once
+
 #include <string>
 #include <vector>
+
+// #include "Player.h"
+// #include "Board.h"
 
 class Player;
 class Board{
@@ -40,7 +45,7 @@ struct PlayerState {
 struct PropertyState {
     int id;
     int ownerId;  // -1 means unowned
-    int houses;
+    int houses; // -1 for N/A
     bool mortgaged;
 };
 
@@ -75,6 +80,22 @@ public:
 	// void endGame();
 	// bool isFinished();
 	
+	// void getStandings();
+	// void checkBankrupt();
+	//
+	// Board& getBoard();
+	// void display();
+	// void displayAssets();
+	//
+	// int getTurn();
+	// int getLatestDiceRoll();
+	// void setLatestDiceRoll(int roll);
+	//
+	// void runAuction(RentableCard& card);
+	//
+	// void rollDice(Player& player);
+	// void playTurn(Player& player, bool finalDecision);
+	// int getRandomInt(int min, int max);
 
 
 	// std::vector<Player>& getPlayers();
@@ -82,6 +103,7 @@ public:
 private:
 	std::vector<Player> players;
 	// Board board;
+	// TradeOffer activeTrade;
 	// bool gameEnd = false;
 	// int turn;
 	// int numRolledDoubles;
