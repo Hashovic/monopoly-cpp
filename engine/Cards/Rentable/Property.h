@@ -21,21 +21,22 @@ public:
 	int getPricePerHouse();
 	int getColorSetId();
 
-// 	void addHouse();
-// 	void sellHouse();
+	void addHouse();
+	void sellHouse();
 	
-// 	void setColorSetStatus(bool status);
-// 	bool checkIsColorSet();
-// 	void updateColorSetStatus(Game &game);
+	void setColorSetStatus(bool status);
+	bool checkIsColorSet();
+	void updateColorSetStatus(Board &board);
 //
-// 	int getRentAmount(Game&) override;
-// 	void display() override;
-// 	void resolve(Player* player, Game* game) override;
+	int getRentAmount(Game&) override;
+	void resolve(Player& player, Game& game) override;
+
+	void changeOwnershipTo(Player* player, Board& board) override;
 //
 private:
 	std::array<int, MAX_HOUSES+1> rent;
 	int pricePerHouse; // sell house value is half pricePerHouse
 	int colorSetId;
 	int numHouses = 0;
-// 	bool isColorSet = false;
+	bool isColorSet = false;
 };

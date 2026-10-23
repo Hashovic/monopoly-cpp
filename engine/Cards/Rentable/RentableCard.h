@@ -3,6 +3,8 @@
 #include "../Card.h"
 #include <string>
 
+class Board;
+
 class RentableCard: public Card {
 public:
 	RentableCard(std::string name, int price);
@@ -10,19 +12,20 @@ public:
 	int getPrice();
 
 	Player* whoOwnsMe();
-	void changeOwnershipTo(Player *player);
+	virtual void changeOwnershipTo(Player *player, Board&);
 
-	// void mortgage();
-	// void unmortgage();
-	// bool getMortgageStatus();
-	//
-	// int getMortgageValue();
-	// int getUnmortgageValue();
-	//
-	// virtual int getRentAmount(Game& game) = 0;
+	void mortgage();
+	void unmortgage();
+	bool getMortgageStatus();
+	
+	int getMortgageValue();
+	int getUnmortgageValue();
+	
+	virtual int getRentAmount(Game& game) = 0;
+	void purchase(Player* player, Board& board);
 
 private:
 	int price; // price to purchase
 	Player* owner = nullptr;
-	// bool isMortgaged = false;
+	bool isMortgaged = false;
 };

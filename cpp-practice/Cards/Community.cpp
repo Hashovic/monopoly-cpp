@@ -7,12 +7,9 @@
 
 Community::Community(std::string name):
 	Card(name)
-{
-	setup();
-}
+{}
 
 
-void Community::setup(){}
 
 void Community::resolve(Player *player, Game *game){
 	std::cout << "You landed on a Community Chest!\n";

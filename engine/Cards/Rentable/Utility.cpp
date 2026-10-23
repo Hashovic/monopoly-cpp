@@ -1,0 +1,44 @@
+#include "Utility.h"
+#include "../../Board.h"
+#include "../../Game.h"
+
+Utility::Utility(
+	std::string name,
+	int price
+):
+	RentableCard(name, price),
+	multiplier {4, 10}
+{}
+
+
+int Utility::getMultiplier(Board& board){
+	std::vector<Utility*>& utils = board.getUtilities();
+
+	int numUtils = 0;
+
+	for(Utility* util : utils){
+		if (whoOwnsMe() == util->whoOwnsMe()) numUtils++;
+	} 
+
+	if(numUtils) return multiplier[numUtils-1];
+	else return 0;
+}
+
+int Utility::getRentAmount(Game& game){
+	return getMultiplier(game.getBoard())*game.getLatestDiceRoll();
+}
+
+void Utility::resolve(Player& player, Game& game){
+	Player* owner = whoOwnsMe();
+	bool isMortgaged = getMortgageStatus();
+
+	if(owner == nullptr) return;
+
+	if(owner == &player || isMortgaged) player.resetCommunityMulti();
+	else {
+		if(player.getCommunityMulti() == 2) player.giveMoneyTo(game.getLatestDiceRoll()*multiplier[multiplier.size()-1], *owner);
+		else player.giveMoneyTo(getRentAmount(game), *owner);
+
+		player.resetCommunityMulti();
+	}
+}

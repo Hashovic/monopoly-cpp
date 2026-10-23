@@ -2,38 +2,36 @@
 
 #include <string>
 #include <vector>
+#include <random>
+#include <memory>
 
-// #include "Player.h"
-// #include "Board.h"
-
-class Player;
-class Board{
-	Board();
-};
+#include "Player.h"
+#include "Board.h"
 
 enum class ActionType {
 	RollDice,
+
 	BuyProp,
 	Auction,
-	DeclinePurchase,
-	PayRent,
+
+	Bid,
+	Fold,
+
 	UseGOJF,
 	PayJailFine,
-	RollForDoubles,
-	EndTurn,
 
+	BuildHouse,
+	SellHouse,
+	Mortgage,
+	Unmortgage,
 
 	ProposeTrade,
 	AcceptTrade,
 	RejectTrade,
-	CancelTrade
+
+	EndTurn,
 };
 
-struct Action {
-	ActionType type;
-	int playerId;
-	int targetId = -1;
-};
 
 struct PlayerState {
     int id;
@@ -62,50 +60,69 @@ struct ActionResult {
 	std::string message;
 };
 
+// FROM PERSPECTIVE OF THE ONE OFFERING
+// (would be opposite for recepient)
 struct TradeOffer {
 	std::vector<int> give;
-	std::vector<int> recieve;
-	int cash;
-	int gojf;
+	std::vector<int> receive;
+	int cash; // -ve -> giving; +ve -> receiving
+	int gojf; // -ve -> giving; +ve -> receiving
 };
 
+struct Auction {
+	Auction(int cardId): cardId(cardId){}
+
+	int cardId;
+	int highestBid = 1;
+	int highestBidderId;
+	std::vector<int> biddingPlayers;
+};
+
+struct Action {
+	ActionType type;
+	int playerId;
+	int targetId = -1;
+
+	// params only sometimes used
+	TradeOffer* offer;
+	int amount;
+};
 
 class Game {
 public:
 	Game();
 
-	void setup();
 	ActionResult step(const Action& action);
 	GameState getState();
+	std::vector<ActionType> getLegalActions(Player* player);
 	// void endGame();
 	// bool isFinished();
 	
 	// void getStandings();
 	// void checkBankrupt();
-	//
-	// Board& getBoard();
-	// void display();
-	// void displayAssets();
-	//
-	// int getTurn();
-	// int getLatestDiceRoll();
-	// void setLatestDiceRoll(int roll);
-	//
-	// void runAuction(RentableCard& card);
-	//
-	// void rollDice(Player& player);
-	// void playTurn(Player& player, bool finalDecision);
-	// int getRandomInt(int min, int max);
+	
+	Board& getBoard();
+	std::vector<Player>& getPlayers();
 
+	int getTurn();
+	int getLatestDiceRoll();
+	void setLatestDiceRoll(int roll);
+	
+	void rollDice(Player& player);
+	int getRandomInt(int min, int max);
 
-	// std::vector<Player>& getPlayers();
+	void acceptTrade();
 
 private:
 	std::vector<Player> players;
-	// Board board;
-	// TradeOffer activeTrade;
+	Board board;
+	Player* activePlayer;
+	int rolled = false;
+	TradeOffer* activeTrade = nullptr;
+	std::unique_ptr<Auction> activeAuction = nullptr;
 	// bool gameEnd = false;
-	// int turn;
-	// int numRolledDoubles;
-	// int latestDiceRoll;
+	int turn = 0;
+	int numRolledDoubles = 0;
+	int latestDiceRoll = 0;
+	std::mt19937 gen;
 };
