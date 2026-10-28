@@ -1,6 +1,8 @@
 #pragma once
 
+#include <optional>
 #include <string>
+#include <variant>
 #include <vector>
 #include <random>
 #include <memory>
@@ -63,29 +65,28 @@ struct ActionResult {
 // FROM PERSPECTIVE OF THE ONE OFFERING
 // (would be opposite for recepient)
 struct TradeOffer {
-	std::vector<int> give;
-	std::vector<int> receive;
+	Player* proposer;
+	Player* recepient;
+	std::vector<RentableCard*> give;
+	std::vector<RentableCard*> receive;
 	int cash; // -ve -> giving; +ve -> receiving
 	int gojf; // -ve -> giving; +ve -> receiving
 };
 
 struct Auction {
-	Auction(int cardId): cardId(cardId){}
+	Auction(RentableCard* card): card(card){}
 
-	int cardId;
+	RentableCard* card;
 	int highestBid = 1;
-	int highestBidderId;
-	std::vector<int> biddingPlayers;
+	Player* highestBidder;
+	std::vector<Player*> biddingPlayers;
 };
 
 struct Action {
 	ActionType type;
-	int playerId;
-	int targetId = -1;
+	Player* player;
 
-	// params only sometimes used
-	TradeOffer* offer;
-	int amount;
+	std::variant<Property*, RentableCard*, Player*, TradeOffer, int> target;
 };
 
 class Game {
@@ -95,11 +96,11 @@ public:
 	ActionResult step(const Action& action);
 	GameState getState();
 	std::vector<ActionType> getLegalActions(Player* player);
-	// void endGame();
-	// bool isFinished();
+	void endGame();
+	bool isOver();
 	
 	// void getStandings();
-	// void checkBankrupt();
+	void checkBankrupt(Player& player);
 	
 	Board& getBoard();
 	std::vector<Player>& getPlayers();
@@ -111,18 +112,20 @@ public:
 	void rollDice(Player& player);
 	int getRandomInt(int min, int max);
 
-	void acceptTrade();
+	std::optional<TradeOffer>& getActiveTrade();
+	Player* getActivePlayer();
+	Auction* getActiveAuction();
 
 private:
 	std::vector<Player> players;
+	std::mt19937 gen;
 	Board board;
 	Player* activePlayer;
 	int rolled = false;
-	TradeOffer* activeTrade = nullptr;
+	std::optional<TradeOffer> activeTrade = std::nullopt;
 	std::unique_ptr<Auction> activeAuction = nullptr;
-	// bool gameEnd = false;
+	bool gameEnd = false;
 	int turn = 0;
 	int numRolledDoubles = 0;
 	int latestDiceRoll = 0;
-	std::mt19937 gen;
 };

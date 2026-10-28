@@ -18,7 +18,7 @@ Game::Game():
 
 ActionResult Game::step(const Action& action){
 	ActionResult ar;
-	Player& curPlayer = players[action.playerId];
+	Player& curPlayer = *action.player;
 
 	switch (action.type) {
 		case ActionType::RollDice:
@@ -26,73 +26,77 @@ ActionResult Game::step(const Action& action){
 			break;
 
 		case ActionType::BuildHouse: {
-			Property* targetProp = dynamic_cast<Property*>(board.cards[action.targetId].get());
-			if(targetProp != nullptr) curPlayer.buildHouse(targetProp, board);
+			Property* targetProp = std::get<Property*>(action.target);
+			curPlayer.buildHouse(targetProp, board);
 			break;
 		}
 
 		case ActionType::SellHouse:{
-			Property* targetProp = dynamic_cast<Property*>(board.cards[action.targetId].get());
-			if(targetProp != nullptr) curPlayer.sellHouse(targetProp, board);
+			Property* targetProp = std::get<Property*>(action.target);
+			curPlayer.sellHouse(targetProp, board);
 			break;
 		}
 
 		case ActionType::Mortgage: {
-			RentableCard* target = dynamic_cast<RentableCard*>(board.cards[action.targetId].get());
-			if(target != nullptr) curPlayer.mortgage(target, board);
+			RentableCard* target = std::get<RentableCard*>(action.target);
+			curPlayer.mortgage(target, board);
 			break;
 		}
 		case ActionType::Unmortgage: {
-			RentableCard* target = dynamic_cast<RentableCard*>(board.cards[action.targetId].get());
-			if(target != nullptr) curPlayer.unmortgage(target, board);
+			RentableCard* target = std::get<RentableCard*>(action.target);
+			curPlayer.unmortgage(target, board);
 			break;
 		}
 
 		case ActionType::ProposeTrade:
-			if(action.offer != nullptr) activeTrade = action.offer;
+			activeTrade = std::get<TradeOffer>(action.target);
 			break;
-		case ActionType::AcceptTrade:
-			curPlayer.acceptTrade(players[action.targetId], *activeTrade, board);
-			activeTrade = nullptr;
+		case ActionType::AcceptTrade: {
+			if(activeTrade) curPlayer.acceptTrade(activeTrade.value(), board);
+			activeTrade = std::nullopt;
 			break;
+		}
 		case ActionType::RejectTrade:
-			activeTrade = nullptr;
+			activeTrade = std::nullopt;
 			break;
 
 		case ActionType::BuyProp: {
-			RentableCard* target = dynamic_cast<RentableCard*>(board.cards[action.targetId].get());
+			RentableCard* target = std::get<RentableCard*>(action.target);
 			if(target != nullptr) curPlayer.purchase(target, board);
 			break;
 		}
 
 		case ActionType::Auction: {
-			RentableCard* target = dynamic_cast<RentableCard*>(board.cards[action.targetId].get());
+			RentableCard* target = std::get<RentableCard*>(action.target);
 			if(target != nullptr){
-				activeAuction = std::make_unique<Auction>(action.targetId);
-				for(int i = 0; i < players.size(); i++) activeAuction->biddingPlayers.push_back(i);
+				activeAuction = std::make_unique<Auction>(std::get<RentableCard*>(action.target));
+				for(int i = 0; i < players.size(); i++) activeAuction->biddingPlayers.push_back(&players[i]);
 			}
 			break;
 		}
 		case ActionType::Bid: {
-			if(
-				activeAuction != nullptr &&
-				(action.amount > activeAuction->highestBid) && 
-				action.playerId != activeAuction->highestBidderId
-			){
-				activeAuction->highestBid = action.amount;
-				activeAuction->highestBidderId = action.playerId;
+			if(activeAuction != nullptr){
+				int amount = std::get<int>(action.target);
+				if(
+					(amount > activeAuction->highestBid) && 
+					action.player != activeAuction->highestBidder
+				){
+					activeAuction->highestBid = amount;
+					activeAuction->highestBidder = action.player;
+				}
 			}
 			break;
 		}
 		case ActionType::Fold:
 			if(activeAuction != nullptr){
-				std::vector<int>& bidders = activeAuction->biddingPlayers;
+				std::vector<Player*>& bidders = activeAuction->biddingPlayers;
 				for(int i = 0; i < bidders.size(); i++){
-					if(bidders[i] == action.playerId){
+					if(bidders[i] == action.player){
 						bidders.erase(bidders.begin()+i);
 						if(bidders.size() == 1){
-							RentableCard* card = dynamic_cast<RentableCard*>(board.cards[activeAuction->cardId].get());
-							if(card != nullptr) players[bidders[i]].purchase(card, board);
+							RentableCard* card = activeAuction->card;
+							if(card != nullptr) bidders[i]->purchase(card, board);
+							activeAuction = nullptr;
 						}
 					}
 				}
@@ -125,6 +129,22 @@ ActionResult Game::step(const Action& action){
 			break;
 	}
 	return ar;
+}
+
+void Game::checkBankrupt(Player& player){
+	if(player.getBalance() < 0 && player.checkIfBankrupt(board)) endGame();
+}
+
+bool Game::isOver() {
+	return gameEnd;
+}
+
+void Game::endGame() {
+	gameEnd = true;
+}
+
+std::optional<TradeOffer>& Game::getActiveTrade(){
+	return activeTrade;
 }
 
 void Game::rollDice(Player& player){
@@ -169,6 +189,29 @@ void Game::rollDice(Player& player){
 
 std::vector<ActionType> Game::getLegalActions(Player* player){
 	std::vector<ActionType> legal;
+	// If the non-active player is given a turn, it should only be the case
+	// that they are able to accept or reject a trade, nothing else
+	if(player != activePlayer){
+		legal.push_back(ActionType::AcceptTrade);
+		legal.push_back(ActionType::RejectTrade);
+		return legal;
+	}
+
+	if(board.getPersonalBuildable(player).size() > 0) legal.push_back(ActionType::BuildHouse);
+	if(board.getPersonalSellable(player).size() > 0) legal.push_back(ActionType::SellHouse);
+	if(board.getPersonalMortgageable(player).size() > 0) legal.push_back(ActionType::Mortgage);
+	if(board.getPersonalUnmortgageable(player).size() > 0) legal.push_back(ActionType::Unmortgage);
+
+	if(!activeTrade) legal.push_back(ActionType::ProposeTrade);
+
+	if(activeAuction){
+		for(Player* p: activeAuction->biddingPlayers){
+			if(p == player){
+				legal.push_back(ActionType::Bid);
+				legal.push_back(ActionType::Fold);
+			}
+		}
+	}
 	if(!rolled){
 		legal.push_back(ActionType::RollDice);
 		if(player->isInJail()){
@@ -182,25 +225,6 @@ std::vector<ActionType> Game::getLegalActions(Player* player){
 		if(landedOn != nullptr && landedOn->whoOwnsMe() == nullptr){
 			legal.push_back(ActionType::BuyProp);
 			legal.push_back(ActionType::Auction);
-		}
-	}
-	if(board.getPersonalBuildable(player).size() > 0) legal.push_back(ActionType::BuildHouse);
-	if(board.getPersonalSellable(player).size() > 0) legal.push_back(ActionType::SellHouse);
-	if(board.getPersonalMortgageable(player).size() > 0) legal.push_back(ActionType::Mortgage);
-	if(board.getPersonalUnmortgageable(player).size() > 0) legal.push_back(ActionType::Unmortgage);
-
-	if(activeTrade == nullptr) legal.push_back(ActionType::ProposeTrade);
-	else {
-		legal.push_back(ActionType::AcceptTrade);
-		legal.push_back(ActionType::RejectTrade);
-	}
-
-	if(activeAuction){
-		for(int i: activeAuction->biddingPlayers){
-			if(&players[i] == player){
-				legal.push_back(ActionType::Bid);
-				legal.push_back(ActionType::Fold);
-			}
 		}
 	}
 
@@ -225,6 +249,15 @@ int Game::getLatestDiceRoll(){
 
 void Game::setLatestDiceRoll(int roll){
 	latestDiceRoll = roll;
+}
+
+Player* Game::getActivePlayer(){
+	return activePlayer;
+}
+
+
+Auction* Game::getActiveAuction(){
+	return activeAuction.get();
 }
 
 int Game::getRandomInt(int min, int max){

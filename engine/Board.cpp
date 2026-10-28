@@ -23,7 +23,9 @@
 #include <random>
 
 
-Board::Board(){
+Board::Board():
+	colorSetCombos(NUM_COLOR_SETS)
+{
 	cards = {
 		std::make_unique<FreeSpace>("Go"),
 		std::make_unique<Property>("Card 01", 60, 0, 50, std::array{2, 10, 30, 90, 160, 250}),
@@ -104,7 +106,7 @@ Board::Board(){
 		std::make_unique<CommunityPay>("Funny Msg 21!", 50),
 		std::make_unique<CommunityMoveTo>("Funny Msg 22!", 0),
 		std::make_unique<CommunityMoveTo>("Funny Msg 23!", 0),
-		std::make_unique<CommunityMoveTo>("Funny Msg 24!", cards.size()-1),
+		std::make_unique<CommunityMoveTo>("Funny Msg 24!", NUM_CARDS-1),
 		std::make_unique<CommunityMoveBack>("Funny Msg 25!", 3),
 		std::make_unique<CommunityGoJail>("Funny Msg 26!"),
 		std::make_unique<CommunityGoJail>("Funny Msg 27!"),
@@ -307,6 +309,10 @@ std::vector<RentableCard*> Board::getPersonal(Player* player){
 	}
 
 	return personal;
+}
+
+std::vector<Property*>& Board::getColorSetCombo(int colorSetId){
+	return colorSetCombos[colorSetId];
 }
 
 std::vector<Railroad*>& Board::getRailroads(){

@@ -21,6 +21,45 @@ int Player::getBalance(){
 	return balance;
 }
 
+int Player::getNet(Board& board){
+	int net = balance;
+
+	std::vector<Property*> props = board.getPersonalProps(this);
+	std::vector<RentableCard*> cards = board.getPersonal(this);
+
+	for(Property* prop: props) {
+		net += prop->getNumHouses() * prop->getPricePerHouse();
+	}
+
+	for(RentableCard* card: cards){
+		if(card->getMortgageStatus()) net += card->getMortgageValue();
+		else net += card->getPrice();
+	}
+
+	net += getGOJF() * JAIL_LEAVE_FEE;
+
+	return net;
+}
+
+bool Player::checkIfBankrupt(Board& board){
+	int money = balance;
+
+	std::vector<Property*> props = board.getPersonalProps(this);
+	std::vector<RentableCard*> cards = board.getPersonal(this);
+
+	for(Property* prop: props){
+		money += prop->getNumHouses() * prop->getPricePerHouse() / 2;
+	}
+
+	for(RentableCard* card: cards){
+		if(!card->getMortgageStatus()) money += card->getMortgageValue();
+	}
+
+	if(money < 0) balance = money;
+
+	return money < 0;
+}
+
 void Player::moveTo(int space){
 	location = space;
 }
@@ -104,22 +143,9 @@ void Player::purchase(RentableCard* card, Board& board){
 	card->purchase(this, board);
 }
 
-void Player::acceptTrade(Player& proposer, TradeOffer offer, Board& board) {
-	std::vector<RentableCard*> proposerTrades;
-	std::vector<RentableCard*> myTrades;
+void Player::acceptTrade(TradeOffer offer, Board& board) {
+	Player& proposer = *offer.proposer;
 	bool valid = true;
-
-	for(int proposedId: offer.give){
-		RentableCard* card = dynamic_cast<RentableCard*>(board.cards[proposedId].get());
-		if(card != nullptr && card->whoOwnsMe() == &proposer) proposerTrades.push_back(card);
-		else valid = false;
-	}
-
-	for(int giveAwayId: offer.receive){
-		RentableCard* card = dynamic_cast<RentableCard*>(board.cards[giveAwayId].get());
-		if(card != nullptr && card->whoOwnsMe() == &proposer) myTrades.push_back(card);
-		else valid = false;
-	}
 
 	if(
 		(offer.cash < 0 && proposer.getBalance() < -offer.cash) ||
@@ -129,14 +155,14 @@ void Player::acceptTrade(Player& proposer, TradeOffer offer, Board& board) {
 	) valid = false;
 
 	if(valid){
-		transferCards(myTrades, &proposer, board);
-		proposer.transferCards(proposerTrades, this, board);
+		transferCards(offer.receive, &proposer, board);
+		proposer.transferCards(offer.give, this, board);
 
 		if(offer.cash < 0) proposer.giveMoneyTo(-offer.cash, *this);
 		else if(offer.cash > 0) giveMoneyTo(offer.cash, proposer);
 
 		if(offer.gojf < 0) proposer.transferGOJF(-offer.gojf, *this);
-		else if(offer.cash > 0) transferGOJF(offer.gojf, proposer);
+		else if(offer.gojf > 0) transferGOJF(offer.gojf, proposer);
 	}
 }
 

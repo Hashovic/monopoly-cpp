@@ -1,0 +1,5 @@
+1 -> Run and Fix bugs that you find
+
+2 -> Figure out action results
+	> Are they a necessary and good idea?
+	> Would they drop the performance in any significant way?

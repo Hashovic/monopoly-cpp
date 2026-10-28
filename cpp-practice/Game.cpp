@@ -266,7 +266,7 @@ void Game::displayAssets(){
 
 	if(!completed){
 		int choice;
-		std::cout << "\nMortgage Choices: \n";
+		std::cout << "\nDisplay Assets: \n";
 		std::cout <<  "( 0 ) -> Exit\n";
 
 		for(int i = 0; i < players.size(); i++){

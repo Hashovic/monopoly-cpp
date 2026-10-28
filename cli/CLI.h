@@ -1,0 +1,32 @@
+#include "Game.h"
+#include <optional>
+
+struct PropSelection {
+	RentableCard* card = nullptr;
+	bool isBuying = false;
+};
+
+class CLI {
+public:
+	CLI(Game& game);
+
+	void update();
+	void playTurn(Player* player);
+	void displayAssets(Player& player);
+	void chooseDisplay(Player* player);
+	void display();
+
+	// ======== Player Actions =======
+	Property* buildHouse(Player* curPlayer);
+	Property* sellHouse(Player* curPlayer);
+	RentableCard* mortgage(Player* curPlayer);
+	RentableCard* unmortgage(Player* curPlayer);
+	std::optional<TradeOffer> proposeTrade(Player* proposer);
+
+	bool acceptTrade(Player* player);
+	int bid(Player* player);
+	PropSelection buyProp(Player* player);
+
+private:
+	Game& game;
+};
