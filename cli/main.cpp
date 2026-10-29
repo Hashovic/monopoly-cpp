@@ -18,7 +18,7 @@ int main() {
 		}
 		else if(choice == "n" || choice == "N"){
 			std::cout << "\nWell then why did you run me :(\n";
-			start = false;
+			return 0;
 		}
 		else {
 			std::cout << "\nWell that wasn't an option... try again!\n\n\n\n\n";

@@ -148,10 +148,10 @@ void Player::acceptTrade(TradeOffer offer, Board& board) {
 	bool valid = true;
 
 	if(
-		(offer.cash < 0 && proposer.getBalance() < -offer.cash) ||
-		(offer.cash > 0 && balance > offer.cash) ||
-		(offer.gojf < 0 && proposer.getGOJF() < -offer.gojf) ||
-		(offer.gojf > 0 && numGOJF > offer.gojf)
+		(offer.cash < 0 && -proposer.getBalance() > offer.cash) ||
+		(offer.cash > 0 && balance < offer.cash) ||
+		(offer.gojf < 0 && -proposer.getGOJF() > offer.gojf) ||
+		(offer.gojf > 0 && numGOJF < offer.gojf)
 	) valid = false;
 
 	if(valid){

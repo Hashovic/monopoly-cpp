@@ -52,7 +52,9 @@ ActionResult Game::step(const Action& action){
 			activeTrade = std::get<TradeOffer>(action.target);
 			break;
 		case ActionType::AcceptTrade: {
-			if(activeTrade) curPlayer.acceptTrade(activeTrade.value(), board);
+			if(activeTrade){
+				curPlayer.acceptTrade(activeTrade.value(), board);
+			}
 			activeTrade = std::nullopt;
 			break;
 		}
@@ -93,11 +95,17 @@ ActionResult Game::step(const Action& action){
 				for(int i = 0; i < bidders.size(); i++){
 					if(bidders[i] == action.player){
 						bidders.erase(bidders.begin()+i);
-						if(bidders.size() == 1){
+						if(bidders.size() == 1 && activeAuction->highestBid != MIN_BID_AMOUNT){
 							RentableCard* card = activeAuction->card;
-							if(card != nullptr) bidders[i]->purchase(card, board);
+							if(card != nullptr) bidders[0]->purchase(card, board);
 							activeAuction = nullptr;
 						}
+						else if(bidders.size() == 0){
+							activeAuction = nullptr;
+							returnedToBank = true;
+						}
+						// TO PREVENT ACCESSING UNALLOCATED MEMORY
+						break;
 					}
 				}
 			}
@@ -122,6 +130,7 @@ ActionResult Game::step(const Action& action){
 				turn += 1;
 				activePlayer = &players[turn % NUM_PLAYERS];
 				rolled = false;
+				returnedToBank = false;
 			}
 			break;
 		}
@@ -131,9 +140,15 @@ ActionResult Game::step(const Action& action){
 	return ar;
 }
 
-void Game::checkBankrupt(Player& player){
-	if(player.getBalance() < 0 && player.checkIfBankrupt(board)) endGame();
+void Game::checkBankrupt(){
+	for(Player& player: players){
+		if(player.getBalance() < 0 && player.checkIfBankrupt(board)) endGame();
+		else if(player.getBalance() < 0){
+			// Nothing for now
+		}
+	}
 }
+
 
 bool Game::isOver() {
 	return gameEnd;
@@ -185,6 +200,7 @@ void Game::rollDice(Player& player){
 			}
 		}
 	}
+	checkBankrupt();
 }
 
 std::vector<ActionType> Game::getLegalActions(Player* player){
@@ -222,7 +238,7 @@ std::vector<ActionType> Game::getLegalActions(Player* player){
 	else {
 		legal.push_back(ActionType::EndTurn);
 		RentableCard* landedOn = dynamic_cast<RentableCard*>(board.cards[player->getLocation()].get());
-		if(landedOn != nullptr && landedOn->whoOwnsMe() == nullptr){
+		if(landedOn != nullptr && landedOn->whoOwnsMe() == nullptr && !returnedToBank){
 			legal.push_back(ActionType::BuyProp);
 			legal.push_back(ActionType::Auction);
 		}

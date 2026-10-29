@@ -23,9 +23,12 @@ public:
 	RentableCard* unmortgage(Player* curPlayer);
 	std::optional<TradeOffer> proposeTrade(Player* proposer);
 
+	// ======== CLI -> Engine ===========
 	bool acceptTrade(Player* player);
-	int bid(Player* player);
+	int bid(Player* player, Auction* auction);
 	PropSelection buyProp(Player* player);
+	void runAuction();
+	Player* getNextBidder(Player* player, Auction* auction);
 
 private:
 	Game& game;

@@ -21,11 +21,11 @@ void CLI::update(){
 
 void CLI::playTurn(Player* player){
 	bool finished = false;
-	std::vector<ActionType> legalActions = game.getLegalActions(player);
 	Action chosenAction;
 	chosenAction.player = player;
 
 	while(!finished && !game.isOver()){
+		std::vector<ActionType> legalActions = game.getLegalActions(player);
 		std::string choice;
 		bool inJail = player->isInJail();
 
@@ -74,12 +74,7 @@ void CLI::playTurn(Player* player){
 
 				case ActionType::Bid:
 				case ActionType::Fold:{
-					int bidAmount = bid(player);
-					if(bidAmount == 0) chosenAction.type = ActionType::Fold;
-					else {
-						chosenAction.type = ActionType::Bid;
-						chosenAction.target = bidAmount;
-					}
+					runAuction();
 					override = true;
 					break;
 				}
@@ -136,21 +131,22 @@ void CLI::playTurn(Player* player){
 			}
 		}
 
+		// to prevent default prompt from displaying
 		if(override){
 			game.step(chosenAction);
-			return;
+			break;
 		}
 
 		std::cout << prompt;
 		std::getline(std::cin, choice);
 
 		if(choice.empty()){
-			finished = true;
 			if(canRoll){
 				chosenAction.type = ActionType::RollDice;
 				game.step(chosenAction);
 			}
 			else if(canEnd){
+				finished = true;
 				chosenAction.type = ActionType::EndTurn;
 				game.step(chosenAction);
 			}
@@ -208,17 +204,51 @@ void CLI::playTurn(Player* player){
 			}
 		}
 		else if(canPay && (choice == "p" || choice == "P")){
-			finished = true;
 			chosenAction.type = ActionType::PayJailFine;
 			game.step(chosenAction);
 		}
 		else if(canGOJF && (choice == "f" || choice == "F")){
-			finished = true;
 			chosenAction.type = ActionType::UseGOJF;
 			game.step(chosenAction);
 		}
 
 	}
+}
+
+void CLI::runAuction(){
+	Player* bidder = game.getActivePlayer();
+
+	Auction* auction = game.getActiveAuction();
+
+	if(auction == nullptr) return;
+
+	Action chosenAction;
+	bool completed = false;
+
+	while(!completed){
+		chosenAction.player = bidder;
+		int amount = bid(bidder, auction);
+		if(amount == 0) chosenAction.type = ActionType::Fold;
+		else {
+			chosenAction.type = ActionType::Bid;
+			chosenAction.target = amount;
+		}
+
+		bidder = getNextBidder(bidder, game.getActiveAuction());
+
+		game.step(chosenAction);
+		completed = game.getActiveAuction() == nullptr;
+	}
+}
+
+// I'm getting the next player after the player has already been removed WILL ALWAYS RETURN NULL!!!
+Player* CLI::getNextBidder(Player* curPlayer, Auction* auction){
+	Player* next = nullptr;
+	std::vector<Player*> biddingPlayers = auction->biddingPlayers;
+	for(int i = 0; i < biddingPlayers.size(); i++){
+		if(biddingPlayers[i] == curPlayer) next = biddingPlayers[(i+1) % biddingPlayers.size()];
+	}
+	return next;
 }
 
 bool CLI::acceptTrade(Player* player){
@@ -268,8 +298,7 @@ bool CLI::acceptTrade(Player* player){
 	return accepted;
 }
 
-int CLI::bid(Player* player){
-	Auction* auction = game.getActiveAuction();
+int CLI::bid(Player* player, Auction* auction){
 	int choice;
 
 	std::cout << "\n" << player->getName() << ": ";
@@ -285,7 +314,7 @@ int CLI::bid(Player* player){
 			choice = -1;
 		}
 
-	} while (choice != 0 || choice < auction->highestBid || choice > MAX_TRANSACTION_AMOUNT);
+	} while (choice != 0 && ( choice < auction->highestBid || choice > MAX_TRANSACTION_AMOUNT));
 
 	std::cin.ignore(10000, '\n');
 	return choice;
@@ -775,18 +804,52 @@ void CLI::chooseDisplay(Player* curPlayer){
 	}
 }
 
-void CLI::displayAssets(Player& player) {
+void CLI::displayAssets(Player& curPlayer) {
+	bool completed = false;
+	std::vector<Player>& players = game.getPlayers();
+	Player* player = nullptr;
+
+	if(!completed){
+		int choice;
+		std::cout << "\nDisplay Assets: \n";
+		std::cout <<  "( 0 ) -> Exit\n";
+
+		for(int i = 0; i < players.size(); i++){
+			std::string isItMe = "";
+			if(&curPlayer == &players[i]) isItMe = " (you)";
+			std::cout <<  "( " <<  i+1  << " ) -> "<< players[i].getName() << isItMe << "\n";
+		}
+
+
+		do {
+			std::cout << "\nChoose Player > ";
+
+			if(!(std::cin >> choice)){
+				std::cin.clear();
+				std::cin.ignore(10000, '\n');
+				choice = -1;
+			}
+
+		} while (choice < 0 || choice > players.size());
+
+		if(choice != 0) player = &players[choice - 1];
+		std::cin.ignore(10000, '\n');
+	}
+
 	Board& board = game.getBoard();
 	int len = 0;
 
-	std::cout << "Name: " << player.getName() << "\n";
-	std::cout << "Balance: " << player.getBalance() << "\n";
-	std::cout << "Location: " << board.cards[player.getLocation()]->getName() << "\n";
-	if(player.isInJail()) std::cout << "IN JAIL\n";
+	// check if a valid player was chosen
+	if(player == nullptr) return;
 
-	std::vector<Property*> personalProps = board.getPersonalProps(&player);
-	std::vector<Railroad*> personalRails = board.getPersonalRails(&player);
-	std::vector<Utility*> personalUtils = board.getPersonalUtils(&player);
+	std::cout << "Name: " << player->getName() << "\n";
+	std::cout << "Balance: " << player->getBalance() << "\n";
+	std::cout << "Location: " << board.cards[player->getLocation()]->getName() << "\n";
+	if(player->isInJail()) std::cout << "IN JAIL\n";
+
+	std::vector<Property*> personalProps = board.getPersonalProps(player);
+	std::vector<Railroad*> personalRails = board.getPersonalRails(player);
+	std::vector<Utility*> personalUtils = board.getPersonalUtils(player);
 
 
 	// PROPERTIES

@@ -7,6 +7,7 @@
 #include <random>
 #include <memory>
 
+#include "Constants.h"
 #include "Player.h"
 #include "Board.h"
 
@@ -35,28 +36,6 @@ enum class ActionType {
 };
 
 
-struct PlayerState {
-    int id;
-    int money;
-    int position;
-    bool inJail;
-};
-
-struct PropertyState {
-    int id;
-    int ownerId;  // -1 means unowned
-    int houses; // -1 for N/A
-    bool mortgaged;
-};
-
-struct GameState {
-    std::vector<PlayerState> players;
-    std::vector<PropertyState> properties;
-    int currentPlayerId;
-    int turn;
-	int latestDiceRoll;
-};
-
 struct ActionResult {
 	bool success;
 	std::string message;
@@ -77,7 +56,7 @@ struct Auction {
 	Auction(RentableCard* card): card(card){}
 
 	RentableCard* card;
-	int highestBid = 1;
+	int highestBid = MIN_BID_AMOUNT;
 	Player* highestBidder;
 	std::vector<Player*> biddingPlayers;
 };
@@ -94,13 +73,12 @@ public:
 	Game();
 
 	ActionResult step(const Action& action);
-	GameState getState();
 	std::vector<ActionType> getLegalActions(Player* player);
 	void endGame();
 	bool isOver();
 	
 	// void getStandings();
-	void checkBankrupt(Player& player);
+	void checkBankrupt();
 	
 	Board& getBoard();
 	std::vector<Player>& getPlayers();
@@ -121,7 +99,8 @@ private:
 	std::mt19937 gen;
 	Board board;
 	Player* activePlayer;
-	int rolled = false;
+	bool rolled = false;
+	bool returnedToBank = false;
 	std::optional<TradeOffer> activeTrade = std::nullopt;
 	std::unique_ptr<Auction> activeAuction = nullptr;
 	bool gameEnd = false;

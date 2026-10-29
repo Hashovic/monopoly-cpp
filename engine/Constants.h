@@ -10,6 +10,7 @@ constexpr int NUM_RAILROADS = 4;
 constexpr int MAX_TRANSACTION_AMOUNT = 1500;
 constexpr int GO_MONEY = 200;
 constexpr int JAIL_LEAVE_FEE = 50;
+constexpr int MIN_BID_AMOUNT = 1;
 
 constexpr int JAIL_VISITING = 10;
 constexpr int FIRST_RR = 5;
