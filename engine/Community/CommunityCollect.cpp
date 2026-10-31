@@ -5,6 +5,9 @@ CommunityCollect::CommunityCollect(std::string desc, int amount):
 	CommunityItem(desc), amount(amount){}
 
 
-void CommunityCollect::resolve(Player &player, Game &game){
+ActionResult CommunityCollect::resolve(Player &player, Game &game){
 	player.addMoney(amount);
+	return {
+		std::format("{} COLLECT ${}.", getDesc(), amount)
+	};
 }

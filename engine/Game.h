@@ -1,12 +1,12 @@
 #pragma once
 
 #include <optional>
-#include <string>
 #include <variant>
 #include <vector>
 #include <random>
 #include <memory>
 
+#include "ActionResult.h"
 #include "Constants.h"
 #include "Player.h"
 #include "Board.h"
@@ -33,12 +33,6 @@ enum class ActionType {
 	RejectTrade,
 
 	EndTurn,
-};
-
-
-struct ActionResult {
-	bool success;
-	std::string message;
 };
 
 // FROM PERSPECTIVE OF THE ONE OFFERING
@@ -72,7 +66,7 @@ class Game {
 public:
 	Game();
 
-	ActionResult step(const Action& action);
+	PlayerActionResult step(const Action& action);
 	std::vector<ActionType> getLegalActions(Player* player);
 	void endGame();
 	bool isOver();
@@ -87,7 +81,7 @@ public:
 	int getLatestDiceRoll();
 	void setLatestDiceRoll(int roll);
 	
-	void rollDice(Player& player);
+	PlayerActionResult rollDice(Player& player);
 	int getRandomInt(int min, int max);
 
 	std::optional<TradeOffer>& getActiveTrade();

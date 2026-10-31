@@ -2,10 +2,12 @@
 
 #include <string>
 #include <vector>
-#include "Cards/Rentable/Property.h"
+class Property;
+class RentableCard;
 
 class Board;
 struct TradeOffer;
+class ActionResult;
 
 class Player {
 public:
@@ -36,7 +38,7 @@ public:
 	// ====== Money + Assets =======
 	void addMoney(int amount);
 	void removeMoney(int amount);
-	void giveMoneyTo(int amount, Player &otherPlayer);
+	ActionResult giveMoneyTo(int amount, Player &otherPlayer);
 	void buildHouse(Property* prop, Board& board);
 	void sellHouse(Property* prop, Board& board);
 	
@@ -44,9 +46,6 @@ public:
 	void mortgage(RentableCard* card, Board& board);
 	void unmortgage(RentableCard* card, Board& board);
 
-	//======== Cards ============
-	void purchase(RentableCard* card, Board& board);
-	
 	// ======== Get Out of Jail Free =======
 	void incGOJF();
 	void decGOJF();

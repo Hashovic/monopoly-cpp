@@ -1,6 +1,7 @@
 #include "Utility.h"
 #include "../../Board.h"
 #include "../../Game.h"
+#include <format>
 
 Utility::Utility(
 	std::string name,
@@ -28,17 +29,21 @@ int Utility::getRentAmount(Game& game){
 	return getMultiplier(game.getBoard())*game.getLatestDiceRoll();
 }
 
-void Utility::resolve(Player& player, Game& game){
+ActionResult Utility::resolve(Player& player, Game& game){
 	Player* owner = whoOwnsMe();
 	bool isMortgaged = getMortgageStatus();
 
-	if(owner == nullptr) return;
+	if(owner == nullptr) return ActionResult("UNOWNED");
 
-	if(owner == &player || isMortgaged) player.resetCommunityMulti();
+	if(owner == &player || isMortgaged) {
+		player.resetCommunityMulti();
+		return ActionResult("owned by you");
+	}
 	else {
 		if(player.getCommunityMulti() == 2) player.giveMoneyTo(game.getLatestDiceRoll()*multiplier[multiplier.size()-1], *owner);
 		else player.giveMoneyTo(getRentAmount(game), *owner);
 
 		player.resetCommunityMulti();
+		return ActionResult(std::format("owned by {}", owner->getName()));
 	}
 }

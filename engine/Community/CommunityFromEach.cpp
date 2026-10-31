@@ -6,7 +6,7 @@ CommunityFromEach::CommunityFromEach(std::string desc, int amount):
 	CommunityItem(desc), amount(amount){}
 
 
-void CommunityFromEach::resolve(Player &player, Game &game){
+ActionResult CommunityFromEach::resolve(Player &player, Game &game){
 	Player* otherPlayer;
 
 	for(int i = 0; i < game.getPlayers().size(); i++){
@@ -17,5 +17,7 @@ void CommunityFromEach::resolve(Player &player, Game &game){
 			otherPlayer->giveMoneyTo(amount, player);
 		}
 	}
-	return;
+	return {
+		std::format("{} COLLECT ${} FROM EACH PLAYER.", getDesc(), amount)
+	};
 }

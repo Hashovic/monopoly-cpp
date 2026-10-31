@@ -7,7 +7,7 @@ class CommunityMoveToRail: public CommunityItem {
 public:
 	CommunityMoveToRail(std::string desc);
 
-	void resolve(Player& player, Game& game) override;
+	ActionResult resolve(Player& player, Game& game) override;
 };
 
 

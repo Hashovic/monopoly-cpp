@@ -6,12 +6,11 @@ CommunityPerHouseHotel::CommunityPerHouseHotel(std::string desc, int amountHouse
 	CommunityItem(desc), amountHouse(amountHouse), amountHotel(amountHotel){}
 
 
-void CommunityPerHouseHotel::resolve(Player &player, Game &game){
+ActionResult CommunityPerHouseHotel::resolve(Player &player, Game &game){
 	Board& board = game.getBoard();
 	int cost = 0;
 
 	std::vector<Property*> props = board.getPersonalProps(&player);
-
 	int totalHouses = 0;
 	int totalHotels = 0;
 
@@ -32,4 +31,8 @@ void CommunityPerHouseHotel::resolve(Player &player, Game &game){
 	if(cost > 0){
 		player.removeMoney(cost);
 	}
+
+	return {
+		std::format("{} FOR EACH HOUSE PAY ${}, FOR EACH HOTEL PAY ${}\n", getDesc(), amountHouse, amountHotel)
+	};
 }

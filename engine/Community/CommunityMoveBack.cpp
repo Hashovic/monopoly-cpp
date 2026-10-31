@@ -9,11 +9,15 @@ CommunityMoveBack::CommunityMoveBack(std::string desc, int spaces):
 	CommunityItem(desc), spaces(spaces){}
 
 
-void CommunityMoveBack::resolve(Player &player, Game &game){
+ActionResult CommunityMoveBack::resolve(Player &player, Game &game){
 	int newLoc = player.getLocation()-spaces;
 	if(newLoc < 0) newLoc += NUM_CARDS;
 
 	player.moveTo(newLoc);
-	game.getBoard().cards[player.getLocation()]->resolve(player, game);
+	ActionResult ar1 = ActionResult(std::format("{} MOVE BACK {} SPACES.", getDesc(), spaces));
+
+	ActionResult ar2 = game.getBoard().cards[player.getLocation()]->resolve(player, game);
+
+	return ar1 + ar2; // overloaded addition
 }
 

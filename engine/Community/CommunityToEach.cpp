@@ -5,7 +5,7 @@
 CommunityToEach::CommunityToEach(std::string desc, int amount):
 	CommunityItem(desc), amount(amount){}
 
-void CommunityToEach::resolve(Player &player, Game &game){
+ActionResult CommunityToEach::resolve(Player &player, Game &game){
 	Player *opponent;
 
 	for(int i = 0; i < game.getPlayers().size(); i++){
@@ -14,5 +14,9 @@ void CommunityToEach::resolve(Player &player, Game &game){
 		// Check if addresses are the same, if they are then don't do transaction
 		if(&player != opponent) player.giveMoneyTo(amount, *opponent);
 	}
+
+	return {
+		std::format("{} GIVE ${} TO EACH PLAYER", getDesc(), amount)
+	};
 }
 

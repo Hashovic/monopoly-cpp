@@ -9,5 +9,5 @@ class FreeSpace: public Card {
 public:
 	FreeSpace(std::string name);
 
-	void resolve(Player& player, Game& game) override;
+	ActionResult resolve(Player& player, Game& game) override;
 };

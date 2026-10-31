@@ -1,6 +1,7 @@
 1 -> Figure out action results
-	> Are they a necessary and good idea?
-	> Would they drop the performance in any significant way?
+	> Are they a necessary and good idea? YES
+	> Would they drop the performance in any significant way? NO
+	Let's do it!
 
 2 -> Run and Fix bugs that you find
 	> Figure out how you want to handle someone's money going below 0

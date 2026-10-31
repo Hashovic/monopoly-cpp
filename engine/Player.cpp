@@ -1,8 +1,10 @@
 #include "Player.h"
 #include "Board.h"
+#include "ActionResult.h"
 #include "Cards/Rentable/RentableCard.h"
 #include "Constants.h"
 #include "Game.h"
+#include <format>
 #include <vector>
 
 Player::Player(std::string name, int bal, int loc):
@@ -138,11 +140,6 @@ void Player::unmortgage(RentableCard* card, Board& board){
 	}
 }
 
-
-void Player::purchase(RentableCard* card, Board& board){
-	card->purchase(this, board);
-}
-
 void Player::acceptTrade(TradeOffer offer, Board& board) {
 	Player& proposer = *offer.proposer;
 	bool valid = true;
@@ -172,9 +169,10 @@ void Player::transferCards(std::vector<RentableCard*> cards, Player *otherPlayer
 	}
 }
 
-void Player::giveMoneyTo(int amount, Player &otherPlayer){
+ActionResult Player::giveMoneyTo(int amount, Player &otherPlayer){
 	removeMoney(amount);
 	otherPlayer.addMoney(amount);
+	return ActionResult(std::format("{1} <> -{0}\n{2} <> +{0}", amount, getName(), otherPlayer.getName()));
 }
 
 bool Player::isBankrupt(){

@@ -12,6 +12,7 @@ add_library(monopoly_engine STATIC
 	engine/Player.cpp
 	engine/Game.cpp
 	engine/Board.cpp
+	engine/ActionResult.cpp
 	engine/Cards/Card.cpp
 	engine/Cards/Other/Community.cpp
 	engine/Cards/Other/FreeSpace.cpp

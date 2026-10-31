@@ -7,7 +7,7 @@ class CommunityMoveTo: public CommunityItem {
 public:
 	CommunityMoveTo(std::string desc, int location);
 
-	void resolve(Player& player, Game& game) override;
+	ActionResult resolve(Player& player, Game& game) override;
 
 private:
 	int location;

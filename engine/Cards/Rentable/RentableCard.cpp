@@ -49,3 +49,10 @@ void RentableCard::purchase(Player* player, Board& board){
 		changeOwnershipTo(player, board);
 	}
 }
+
+void RentableCard::purchase(Player* player, Board& board, int bidAmount){
+	if(!owner){
+		player->removeMoney(bidAmount);
+		changeOwnershipTo(player, board);
+	}
+}

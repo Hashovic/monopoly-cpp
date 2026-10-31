@@ -5,7 +5,12 @@ CommunityPay::CommunityPay(std::string desc, int amount):
 	CommunityItem(desc), amount(amount){}
 
 
-void CommunityPay::resolve(Player &player, Game &game){
+ActionResult CommunityPay::resolve(Player &player, Game &game){
 	player.removeMoney(amount);
+
+
+	return {
+		std::format("{} PAY ${}.", getDesc(), amount)
+	};
 }
 

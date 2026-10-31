@@ -1,4 +1,6 @@
 #include "Railroad.h"
+#include <format>
+#include <string>
 #include <vector>
 #include "../../Game.h"
 
@@ -18,15 +20,19 @@ int Railroad::getRentAmount(Game& game){
 	return rent[numRails - 1];
 }
 
-void Railroad::resolve(Player& player, Game& game){
+ActionResult Railroad::resolve(Player& player, Game& game){
 	Player* owner = whoOwnsMe();
 	bool isMortgaged = getMortgageStatus();
 
-	if(owner == nullptr) return;
+	if(owner == nullptr) return ActionResult("UNOWNED");
 
-	if(owner == &player || isMortgaged) player.resetCommunityMulti();
+	if(owner == &player || isMortgaged){
+		player.resetCommunityMulti();
+		return ActionResult("owned by you");
+	}
 	else {
 		player.giveMoneyTo(getRentAmount(game)*(player.getCommunityMulti()), *owner);
 		player.resetCommunityMulti();
+		return ActionResult(std::format("owned by {}", owner->getName()));
 	}
 }

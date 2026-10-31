@@ -1,9 +1,13 @@
 #include "GoJail.h"
 #include "../../Game.h"
+#include <format>
 
 GoJail::GoJail(std::string name):
 	Card(name){}
 
-void GoJail::resolve(Player& player, Game& game){
+ActionResult GoJail::resolve(Player& player, Game& game){
 	player.goToJail(game.getBoard());
+	return {
+		std::format("GO TO JAIL. DO NOT PASS GO. DO NOT COLLECT ${}", GO_MONEY)
+	};
 }

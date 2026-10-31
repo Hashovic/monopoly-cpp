@@ -29,7 +29,7 @@ public:
 	void updateColorSetStatus(Board &board);
 //
 	int getRentAmount(Game&) override;
-	void resolve(Player& player, Game& game) override;
+	ActionResult resolve(Player& player, Game& game) override;
 
 	void changeOwnershipTo(Player* player, Board& board) override;
 //

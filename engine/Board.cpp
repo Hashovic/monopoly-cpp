@@ -1,4 +1,5 @@
 #include "Board.h"
+#include "ActionResult.h"
 #include "Cards/Other/FreeSpace.h"
 #include "Cards/Other/Community.h"
 #include "Cards/Other/GoJail.h"
@@ -18,8 +19,10 @@
 #include "Community/CommunityPerHouseHotel.h"
 #include "Community/CommunityToEach.h"
 #include "Player.h"
+#include "ActionResult.h"
 
 #include <algorithm>
+#include <format>
 #include <random>
 
 
@@ -124,7 +127,7 @@ Board::Board():
 	communityPointer = 0;
 }
 
-void Board::move(int spaces, Player& player, Game& game){
+ActionResult Board::move(int spaces, Player& player, Game& game){
 	int loc = player.getLocation();
 	loc += spaces;
 
@@ -135,7 +138,9 @@ void Board::move(int spaces, Player& player, Game& game){
 
 	player.moveTo(loc);
 
-	cards[player.getLocation()]->resolve(player, game);
+	ActionResult ar = std::format("landed on {}", cards[player.getLocation()]->getName());
+
+	return ar + cards[player.getLocation()]->resolve(player, game);
 }
 
 

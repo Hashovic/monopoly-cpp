@@ -30,6 +30,9 @@ public:
 	void runAuction();
 	Player* getNextBidder(Player* player, Auction* auction);
 
+	// ======== Action Results ==========
+	void outputPlayerAR(PlayerActionResult pAR);
+
 private:
 	Game& game;
 };

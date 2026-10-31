@@ -5,10 +5,12 @@ Community::Community(std::string name):
 	Card(name){}
 
 
-void Community::resolve(Player& player, Game& game){
+ActionResult Community::resolve(Player& player, Game& game){
 	Board& board = game.getBoard();
 
-	board.communityChest[board.getCommunityPointer() % NUM_COMMUNITY]->resolve(player, game);
+	ActionResult ar = board.communityChest[board.getCommunityPointer() % NUM_COMMUNITY]->resolve(player, game);
 
 	board.incCommunityPointer();
+
+	return ar;
 }

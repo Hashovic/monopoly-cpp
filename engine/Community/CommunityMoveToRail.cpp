@@ -7,9 +7,10 @@ CommunityMoveToRail::CommunityMoveToRail(std::string desc):
 	CommunityItem(desc){}
 
 
-void CommunityMoveToRail::resolve(Player &player, Game &game){
+ActionResult CommunityMoveToRail::resolve(Player &player, Game &game){
 	Board& board = game.getBoard();
 	int playerLoc = player.getLocation();
+	ActionResult ar1;
 
 	std::vector<int> locations;
 	int location;
@@ -35,13 +36,11 @@ void CommunityMoveToRail::resolve(Player &player, Game &game){
 	playerLoc = player.getLocation();
 
 	player.setCommunityMulti();
-	if(playerLoc <= location){
-		board.move(location - playerLoc, player, game);
-	}
-	else {
-		board.move(location + NUM_CARDS - playerLoc, player, game);
-	}
+	if(playerLoc <= location) ar1 = board.move(location - playerLoc, player, game);
+	else ar1 = board.move(location + NUM_CARDS - playerLoc, player, game);
 
-	return;
+	ActionResult ar2 = std::format("{} ADVANCE TO THE NEAREST RAILROAD.\nIF UNOWNED YOU MAY BUY IT.\nIF OWNED PAY OWNER TWICE THE RENT THEY ARE OTHERWISE DUE.", getDesc());
+
+	return ar1 + ar2;
 }
 

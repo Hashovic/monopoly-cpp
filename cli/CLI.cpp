@@ -23,6 +23,7 @@ void CLI::playTurn(Player* player){
 	bool finished = false;
 	Action chosenAction;
 	chosenAction.player = player;
+	PlayerActionResult pAR;
 
 	while(!finished && !game.isOver()){
 		std::vector<ActionType> legalActions = game.getLegalActions(player);
@@ -143,7 +144,7 @@ void CLI::playTurn(Player* player){
 		if(choice.empty()){
 			if(canRoll){
 				chosenAction.type = ActionType::RollDice;
-				game.step(chosenAction);
+				outputPlayerAR(game.step(chosenAction));
 			}
 			else if(canEnd){
 				finished = true;
@@ -212,6 +213,16 @@ void CLI::playTurn(Player* player){
 			game.step(chosenAction);
 		}
 
+	}
+}
+
+void CLI::outputPlayerAR(PlayerActionResult pAR){
+	Player* player = pAR.player;
+	std::vector<ActionResult>& actionResults = pAR.ar;
+
+	std::cout << player->getName() << "\n";
+	for(ActionResult ar: actionResults){
+		std::cout << ar.message << "\n";
 	}
 }
 
@@ -844,6 +855,7 @@ void CLI::displayAssets(Player& curPlayer) {
 
 	std::cout << "Name: " << player->getName() << "\n";
 	std::cout << "Balance: " << player->getBalance() << "\n";
+	if(player->getGOJF() > 0) std::cout << "Num GOJF: " << player->getGOJF() << "\n";
 	std::cout << "Location: " << board.cards[player->getLocation()]->getName() << "\n";
 	if(player->isInJail()) std::cout << "IN JAIL\n";
 

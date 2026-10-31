@@ -2,6 +2,7 @@
 #include "../../Player.h"
 #include "../../Board.h"
 #include "RentableCard.h"
+#include "../../Game.h"
 
 Property::Property(
 	std::string name,
@@ -80,7 +81,7 @@ void Property::changeOwnershipTo(Player* player, Board& board){
 }
 
 
-void Property::resolve(Player& player, Game& game){
+ActionResult Property::resolve(Player& player, Game& game){
 	Player* owner = whoOwnsMe();
 	bool isMortgaged = getMortgageStatus();
 
@@ -88,6 +89,7 @@ void Property::resolve(Player& player, Game& game){
 		owner != nullptr &&
 		owner != &player &&
 		!isMortgaged
-	) player.giveMoneyTo(getRentAmount(game), *owner);
-
+	) return player.giveMoneyTo(getRentAmount(game), *owner);
+	return ActionResult("UNOWNED");
 }
+

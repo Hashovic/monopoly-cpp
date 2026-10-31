@@ -2,6 +2,7 @@
 #include "Player.h"
 #include "Constants.h"
 #include "Cards/Rentable/RentableCard.h"
+#include <format>
 #include <vector>
 
 Game::Game():
@@ -15,14 +16,13 @@ Game::Game():
 	activePlayer(&players[0])
 {}
 
-
-ActionResult Game::step(const Action& action){
-	ActionResult ar;
+PlayerActionResult Game::step(const Action& action){
+	PlayerActionResult playerAR(action.player);
 	Player& curPlayer = *action.player;
 
 	switch (action.type) {
 		case ActionType::RollDice:
-			if(!rolled) rollDice(curPlayer);
+			playerAR = rollDice(curPlayer);
 			break;
 
 		case ActionType::BuildHouse: {
@@ -64,7 +64,7 @@ ActionResult Game::step(const Action& action){
 
 		case ActionType::BuyProp: {
 			RentableCard* target = std::get<RentableCard*>(action.target);
-			if(target != nullptr) curPlayer.purchase(target, board);
+			if(target != nullptr) target->purchase(&curPlayer, board);
 			break;
 		}
 
@@ -97,14 +97,13 @@ ActionResult Game::step(const Action& action){
 						bidders.erase(bidders.begin()+i);
 						if(bidders.size() == 1 && activeAuction->highestBid != MIN_BID_AMOUNT){
 							RentableCard* card = activeAuction->card;
-							if(card != nullptr) bidders[0]->purchase(card, board);
+							if(card != nullptr) card->purchase(bidders[0], board, activeAuction->highestBid);
 							activeAuction = nullptr;
 						}
 						else if(bidders.size() == 0){
 							activeAuction = nullptr;
 							returnedToBank = true;
 						}
-						// TO PREVENT ACCESSING UNALLOCATED MEMORY
 						break;
 					}
 				}
@@ -137,7 +136,7 @@ ActionResult Game::step(const Action& action){
 		default:
 			break;
 	}
-	return ar;
+	return playerAR;
 }
 
 void Game::checkBankrupt(){
@@ -162,45 +161,59 @@ std::optional<TradeOffer>& Game::getActiveTrade(){
 	return activeTrade;
 }
 
-void Game::rollDice(Player& player){
+PlayerActionResult Game::rollDice(Player& player){
+	std::vector<ActionResult> res;
 	int dice1, dice2;
 	int loc;
 
 	dice1 = getRandomInt(1, 6);
 	dice2 = getRandomInt(1, 6);
 
+	// PROBLEM WITH DOUBLES NOT WORKING (SHOULD BE PROMPTED TO ROLL AGAIN)
 	latestDiceRoll = dice1 + dice2;
 	rolled = true;
 
+	res.push_back(ActionResult(std::format("rolled {} & {} ({})", dice1, dice2, latestDiceRoll)));
+
 	if(!player.isInJail()){
-		if(dice1 == dice2) numRolledDoubles+=1;
+		if(dice1 == dice2){
+			numRolledDoubles+=1;
+			res.push_back(ActionResult("rolled doubles"));
+		}
 		else numRolledDoubles = 0;
 
 		if(numRolledDoubles >= 3){
+			res.push_back(ActionResult("too lucky... GO TO JAIL"));
 			player.goToJail(board);
 			numRolledDoubles = 0;
 		}
 		else{
-			board.move(latestDiceRoll, player, *this);
+			res.push_back(board.move(latestDiceRoll, player, *this));
 		}
 	}
 	else {
 		if(dice1 == dice2){
+			res.push_back(ActionResult("rolled doubles"));
 			player.leaveJail();
-			board.move(latestDiceRoll, player, *this);
+			res.push_back(board.move(latestDiceRoll, player, *this));
 		}
 		else{
+			res.push_back(ActionResult("no doubles"));
 			player.incRoundsInJail();
 
-			if(player.getRoundsInJail() >= 3){
+			if(player.getRoundsInJail() >= MAX_ROUNDS_JAIL){
+				res.push_back(ActionResult("too long in jail... this isn't free housing!!"));
 				player.removeMoney(JAIL_LEAVE_FEE);
 				player.leaveJail();
 
-				board.move(latestDiceRoll, player, *this);
+				res.push_back(board.move(latestDiceRoll, player, *this));
 			}
+			else res.push_back(ActionResult("staying in jail for now"));
 		}
 	}
 	checkBankrupt();
+
+	return PlayerActionResult(&player, res);
 }
 
 std::vector<ActionType> Game::getLegalActions(Player* player){
@@ -236,7 +249,9 @@ std::vector<ActionType> Game::getLegalActions(Player* player){
 		}
 	}
 	else {
-		legal.push_back(ActionType::EndTurn);
+		if(numRolledDoubles > 0) legal.push_back(ActionType::RollDice);
+		else legal.push_back(ActionType::EndTurn);
+
 		RentableCard* landedOn = dynamic_cast<RentableCard*>(board.cards[player->getLocation()].get());
 		if(landedOn != nullptr && landedOn->whoOwnsMe() == nullptr && !returnedToBank){
 			legal.push_back(ActionType::BuyProp);

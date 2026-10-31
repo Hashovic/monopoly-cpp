@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include "../ActionResult.h"
 
 class Player;
 class Game;
@@ -11,7 +12,7 @@ public:
 	std::string getName();
 
 	virtual ~Card() = default;
-	virtual void resolve(Player& player, Game& game) = 0;
+	virtual ActionResult resolve(Player& player, Game& game) = 0;
 
 private:
 	std::string name;
