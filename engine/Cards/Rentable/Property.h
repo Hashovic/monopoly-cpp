@@ -21,6 +21,8 @@ public:
 	int getPricePerHouse();
 	int getColorSetId();
 
+	std::array<int, MAX_HOUSES+1> getRawRent();
+
 	void addHouse();
 	void sellHouse();
 	

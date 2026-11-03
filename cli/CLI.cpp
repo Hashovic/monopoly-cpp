@@ -1,6 +1,8 @@
 #include "CLI.h"
+#include "Cards/Rentable/RentableCard.h"
 #include "Constants.h"
 #include "Game.h"
+#include <format>
 #include <iostream>
 #include <map>
 #include <memory>
@@ -59,6 +61,11 @@ void CLI::playTurn(Player* player){
 					break;
 				}
 
+				case ActionType::FixNegBalance:
+					getOutOfBankruptcy(player);
+					override = true;
+					break;
+
 				case ActionType::BuyProp:
 				case ActionType::Auction: {
 					PropSelection selection = buyProp(player);
@@ -105,18 +112,22 @@ void CLI::playTurn(Player* player){
 					canProp = true;
 					break;
 				}
+
+				case ActionType::PayJailFine:
+					canPay = true;
+					break;
+				case ActionType::UseGOJF:
+					canGOJF = true;
+					break;
+
 				case ActionType::RollDice: {
 					canRoll = true;
 					if(inJail) {
 						prompt += "\nJAIL: ";
-						if(a == ActionType::PayJailFine){
-							prompt += "\n(P)ay 50 & Roll";
-							canPay = true;
-						}
-						if(a == ActionType::UseGOJF){
-							prompt += "\nuse goj(F) card";
-							canGOJF = true;
-						}
+
+						if(canPay) prompt += std::format("\n(P)ay {} & Roll", JAIL_LEAVE_FEE);
+						if(canGOJF) prompt += "\nuse goj(F) card";
+
 						prompt += "\nor (Enter) to roll for doubles: ";
 					}
 					else prompt += ", or (Enter) to roll: ";
@@ -206,11 +217,11 @@ void CLI::playTurn(Player* player){
 		}
 		else if(canPay && (choice == "p" || choice == "P")){
 			chosenAction.type = ActionType::PayJailFine;
-			game.step(chosenAction);
+			outputPlayerAR(game.step(chosenAction));
 		}
 		else if(canGOJF && (choice == "f" || choice == "F")){
 			chosenAction.type = ActionType::UseGOJF;
-			game.step(chosenAction);
+			outputPlayerAR(game.step(chosenAction));
 		}
 
 	}
@@ -249,6 +260,69 @@ void CLI::runAuction(){
 
 		game.step(chosenAction);
 		completed = game.getActiveAuction() == nullptr;
+	}
+}
+
+void CLI::getOutOfBankruptcy(Player* player){
+	std::cout << "\nYOU ARE IN THE RED!!!\n";
+	std::string prompt = "";
+	int count = 0;
+	int mortNum = -1;
+	int sellNum = -1;
+	while(player->getBalance() < 0 && !game.isOver()){
+		std::vector<ActionType> legalActions = game.getLegalActions(player);
+		count = 0;
+		prompt = std::format("What would you like to do (balance: {})\n(0) -> GIVE UP", player->getBalance());
+		for(ActionType legal: legalActions){
+			switch(legal){
+				case ActionType::SellHouse:
+					prompt += std::format("\n({}) -> Sell House", ++count);
+					sellNum = count;
+					break;
+				case ActionType::Mortgage:
+					prompt += std::format("\n({}) -> Mortgage Property", ++count);
+					mortNum = count;
+					break;
+				default:
+					break;
+			}
+		}
+		std::cout << prompt;
+		int choice = -1;
+		do {
+			std::cout << "\nChoose > ";
+
+			if(!(std::cin >> choice)){
+				std::cin.clear();
+				std::cin.ignore(10000, '\n');
+				choice = -1;
+			}
+
+		} while (choice < 0 || choice > count);
+
+		if(choice == 0) game.endGame();
+		else if(choice == mortNum){
+			RentableCard* card = mortgage(player);
+			if(card != nullptr){
+				Action chosenAction;
+				chosenAction.player = player;
+				chosenAction.type = ActionType::Mortgage;
+				chosenAction.target = card;
+				game.step(chosenAction);
+			}
+		}
+		else if(choice == sellNum){
+			Property* prop = sellHouse(player);
+			if(prop != nullptr){
+				Action chosenAction;
+				chosenAction.player = player;
+				chosenAction.type = ActionType::SellHouse;
+				chosenAction.target = prop;
+				game.step(chosenAction);
+			}
+		}
+
+		std::cout << "\n";
 	}
 }
 
@@ -331,6 +405,44 @@ int CLI::bid(Player* player, Auction* auction){
 	return choice;
 }
 
+void CLI::getStandings(){
+	std::vector<Player*> standings;
+	for(Player& p: game.getPlayers()){
+		int net = p.getNet(game.getBoard());
+		std::cout << "\n\n\nNET: " << net << "  " << p.getName();
+		if(standings.empty()) standings.push_back(&p);
+		else{
+			bool added = false;
+			for(int i = 0; i < standings.size(); i++){
+				if(standings[i]->getNet(game.getBoard()) <= net){
+					standings.insert(standings.begin()+i, &p);
+					added = true;
+					break;
+				}
+			}
+			if(!added) standings.push_back(&p);
+		}
+	}
+
+	for(int i = 0; i < standings.size(); i++){
+		int tieOffset = 0;
+		bool tie = false;
+
+		if(i == 0) {
+			std::cout << "\nYOUR CHAMPION IS " << standings[i]->getName() << ". CONGRATS!\n";
+		}
+		else if(i == 1) {
+			std::cout << "2nd PLACE: " << standings[i]->getName() << ".\n";
+		}
+		else if(i == 2) {
+			std::cout << "3rd PLACE: " << standings[i]->getName() << ".\n";
+		}
+		else {
+			std::cout << i+1 << "th PLACE: " << standings[i]->getName() << ".\n";
+		}
+	}
+}
+
 PropSelection CLI::buyProp(Player* player){
 	PropSelection selection;
 	RentableCard* landedOn = dynamic_cast<RentableCard*>(game.getBoard().cards[player->getLocation()].get());
@@ -340,6 +452,7 @@ PropSelection CLI::buyProp(Player* player){
 		while(!done){
 			std::string confirm;
 			selection.card = landedOn;
+			displayCard(landedOn);
 			std::cout << "\nWould you like to purchase " << landedOn->getName() << "?\n";
 			std::cout << "[Y/n]: ";
 			std::getline(std::cin, confirm);
@@ -376,13 +489,13 @@ Property* CLI::buildHouse(Player* curPlayer){
 
 	if(!completed){
 		int choice;
-		std::cout << "\nBuild Choices: \n";
-		std::cout <<  "( 0 ) -> Exit\n";
+		std::cout << "\nBuild Choices:";
+		std::cout <<  "\n( 0 ) -> Exit";
 		for(int i = 0; i < buildable.size(); i++){
-			std::cout <<  "( " <<  i+1 << " ) -> "
+			std::cout <<  "\n( " <<  i+1 << " ) -> "
 				<< buildable[i]->getName()
 				<< " = " << buildable[i]->getNumHouses() << " houses "
-				<< "(-" << buildable[i]->getPricePerHouse() << ")\n";
+				<< "(-" << buildable[i]->getPricePerHouse() << ")";
 		}
 
 		do {
@@ -416,13 +529,13 @@ Property* CLI::sellHouse(Player* curPlayer){
 
 	if(!completed){
 		int choice;
-		std::cout << "\nSell Choices: \n";
-		std::cout <<  "( 0 ) -> Exit\n";
+		std::cout << "\nSell Choices:";
+		std::cout <<  "\n( 0 ) -> Exit";
 		for(int i = 0; i < sellable.size(); i++){
-			std::cout <<  "( " <<  i+1 << " ) -> "
+			std::cout <<  "\n( " <<  i+1 << " ) -> "
 				<< sellable[i]->getName()
 				<< " = " << sellable[i]->getNumHouses() << " houses "
-				<< "(+" << sellable[i]->getPricePerHouse() / 2 << ")\n";
+				<< "(+" << sellable[i]->getPricePerHouse() / 2 << ")";
 		}
 
 		do {
@@ -456,10 +569,10 @@ RentableCard* CLI::mortgage(Player* curPlayer){
 
 	if(!completed){
 		int choice;
-		std::cout << "\nSell Choices: \n";
-		std::cout <<  "( 0 ) -> Exit\n";
+		std::cout << "\nMortgage Choices:";
+		std::cout <<  "\n( 0 ) -> Exit";
 		for(int i = 0; i < mortgageable.size(); i++){
-			std::cout <<  "( " <<  i+1 << " ) -> "
+			std::cout <<  "\n( " <<  i+1 << " ) -> "
 				<< mortgageable[i]->getName();
 		}
 
@@ -494,10 +607,10 @@ RentableCard* CLI::unmortgage(Player* curPlayer){
 
 	if(!completed){
 		int choice;
-		std::cout << "\nSell Choices: \n";
-		std::cout <<  "( 0 ) -> Exit\n";
+		std::cout << "\nUnmortgage Choices:";
+		std::cout <<  "\n( 0 ) -> Exit";
 		for(int i = 0; i < unmortgageable.size(); i++){
-			std::cout <<  "( " <<  i+1 << " ) -> "
+			std::cout <<  "\n( " <<  i+1 << " ) -> "
 				<< unmortgageable[i]->getName();
 		}
 
@@ -941,7 +1054,10 @@ void CLI::displayAssets(Player& curPlayer) {
 	}
 
 	// RAILROADS
-	if(personalRails.empty()) std::cout << "No Railroads Owned\n";
+	if(personalRails.empty()){
+		std::cout << "No Railroads Owned\n";
+		len = 0;
+	}
 	else {
 		len = personalRails.size();
 		std::cout << "\nRailroads: ("<< personalRails.size() << ")\n";
@@ -980,7 +1096,10 @@ void CLI::displayAssets(Player& curPlayer) {
 		std::cout << "^\n";
 	}
 	// UTILITIES
-	if(personalUtils.empty()) std::cout << "No Utilities Owned\n";
+	if(personalUtils.empty()){
+		std::cout << "No Utilities Owned\n";
+		len = 0;
+	}
 	else {
 		len = personalUtils.size();
 		std::cout << "\nUtils: ("<< len << ")\n";
@@ -1017,6 +1136,84 @@ void CLI::displayAssets(Player& curPlayer) {
 			std::print("{:.17}","^^^^^^^^^^^^^^^^^^^^^^^^^^");
 		}
 		std::cout << "^\n";
+	}
+}
+
+void CLI::displayCard(RentableCard* card){
+	Property* property = dynamic_cast<Property*>(card);
+	Railroad* rail = dynamic_cast<Railroad*>(card);
+	Utility* util = dynamic_cast<Utility*>(card);
+	char pState = ' ';
+	char mState = ' ';
+
+	if(property != nullptr){
+		pState = ' ';
+		mState = ' ';
+		char r0 = ' ';
+		char r1 = ' ';
+		auto rent = property->getRawRent();
+		if(property->whoOwnsMe() == nullptr) pState = '*';
+		if(property->getMortgageStatus()) mState = '*';
+
+		if(property->getNumHouses() == 0 && property->checkIsColorSet()) r1 = '*';
+		else if(property->getNumHouses() == 0 && property->whoOwnsMe() != nullptr) r0 = '*';
+		std::print("\n {:.18} \n", "--------------------------------------");
+		std::print("| {:<15}{} |\n", property->getName(), property->getColorSetId());
+		std::print("|{:.18}|\n", "=====================================");
+		std::print("|Price:{:>11} | {}\n", property->getPrice(), pState);
+		std::print("|Mortgage:{:>8} | {}\n", property->getMortgageValue(), mState);
+		std::print("|{:18}|\n", "");
+		std::print("|Rent{:6}{:<7} | {}\n", "", "=> " + std::to_string(rent[0]), r0);
+		std::print("|w/set{:5}{:<7} | {}\n", "", "=> " + std::to_string(rent[0]*2), r1);
+		for(int i = 1; i < rent.size(); i++){
+			char isActive = ' ';
+			if(property->getNumHouses() == i) isActive = '*';
+			std::print("|{} House{:3}{:<7} | {}\n", i, "", "=> " + std::to_string(rent[i]), isActive);
+		}
+		std::print("{:.20}\n", "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^");
+	}
+	else if(rail != nullptr){
+		pState = ' ';
+		mState = ' ';
+		auto rent = rail->getRawRent();
+		if(rail->whoOwnsMe() == nullptr) pState = '*';
+		if(rail->getMortgageStatus()) mState = '*';
+		std::print("\n {:.19} \n", "--------------------------------------");
+		std::print("| {:<17} |\n", rail->getName());
+		std::print("|{:.19}|\n", "=====================================");
+		std::print("|Price:{:>12} | {}\n", rail->getPrice(), pState);
+		std::print("|Mortgage:{:>9} | {}\n", rail->getMortgageValue(), mState);
+		std::print("|{:19}|\n", "");
+		std::print("|{:19}|\n", "Rent:");
+		for(int i = 0; i < rent.size(); i++){
+			char isActive = ' ';
+			std::string plural = "";
+			if(i > 0) plural = "s";
+			std::print("|{} Railroad{:2}{:<6} |\n", i+1, plural, "=> " + std::to_string(rent[i]));
+		}
+		std::print("{:.21}\n", "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^");
+	}
+	else if(util != nullptr){
+		pState = ' ';
+		mState = ' ';
+		auto mult = util->getRawMultiplier();
+		if(rail->whoOwnsMe() == nullptr) pState = '*';
+		if(rail->getMortgageStatus()) mState = '*';
+
+		std::print("\n {:.19} \n", "--------------------------------------");
+		std::print("| {:<17} |\n", util->getName());
+		std::print("|{:.19}|\n", "=====================================");
+		std::print("|Price:{:>12} | {}\n", util->getPrice(), pState);
+		std::print("|Mortgage:{:>9} | {}\n", util->getMortgageValue(), mState);
+		std::print("|{:19}|\n", "");
+		std::print("|{:19}|\n", "Multiplier:");
+		for(int i = 0; i < mult.size(); i++){
+			char isActive = ' ';
+			std::string plural = "";
+			if(i > 0) plural = "s";
+			std::print("|{} Util{:6}{:<6} |\n", i+1, plural, "=> " + std::to_string(mult[i]) + "x");
+		}
+		std::print("{:.21}\n", "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^");
 	}
 }
 

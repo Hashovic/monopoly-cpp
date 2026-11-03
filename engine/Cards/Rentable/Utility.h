@@ -19,6 +19,10 @@ public:
 
 	int getRentAmount(Game& game) override;
 	ActionResult resolve(Player& player, Game& game) override;
+
+	std::array<int, NUM_UTIL> getRawMultiplier();
+
+
 private:
 	std::array<int, NUM_UTIL> multiplier; //the multiplier based on number owned
 };

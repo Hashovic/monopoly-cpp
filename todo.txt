@@ -1,11 +1,10 @@
-1 -> Figure out action results
-	> Are they a necessary and good idea? YES
-	> Would they drop the performance in any significant way? NO
-	Let's do it!
+1 -> Run and Fix bugs that you find
+	> Landing on utility = seg fault (after rolling doubles?)
+	> Move to Community Cards dont allow buying the card you land on
+	> Bankruptcy Checks suck
 
-2 -> Run and Fix bugs that you find
-	> Figure out how you want to handle someone's money going below 0
-		> Maybe create "auxiliary active player" who is active only in case of bankruptcy (maybe even bidding)
+2 -> Figure out how you want to handle someone's money going below 0
+	> Maybe create "auxiliary active player" who is active only in case of bankruptcy (maybe even bidding)
 
 3 -> Create a good way to setup a game midway through for incremental testing
 

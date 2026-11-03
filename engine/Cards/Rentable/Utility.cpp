@@ -29,6 +29,10 @@ int Utility::getRentAmount(Game& game){
 	return getMultiplier(game.getBoard())*game.getLatestDiceRoll();
 }
 
+std::array<int, NUM_UTIL> Utility::getRawMultiplier(){
+	return multiplier;
+}
+
 ActionResult Utility::resolve(Player& player, Game& game){
 	Player* owner = whoOwnsMe();
 	bool isMortgaged = getMortgageStatus();

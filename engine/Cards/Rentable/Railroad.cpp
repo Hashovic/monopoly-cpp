@@ -20,6 +20,10 @@ int Railroad::getRentAmount(Game& game){
 	return rent[numRails - 1];
 }
 
+std::array<int, NUM_RAILROADS> Railroad::getRawRent(){
+	return rent;
+}
+
 ActionResult Railroad::resolve(Player& player, Game& game){
 	Player* owner = whoOwnsMe();
 	bool isMortgaged = getMortgageStatus();

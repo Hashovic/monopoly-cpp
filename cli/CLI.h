@@ -13,8 +13,12 @@ public:
 	void update();
 	void playTurn(Player* player);
 	void displayAssets(Player& player);
+	void displayCard(RentableCard* card);
 	void chooseDisplay(Player* player);
 	void display();
+
+	// ======== End Game ========
+	void getStandings();
 
 	// ======== Player Actions =======
 	Property* buildHouse(Player* curPlayer);
@@ -22,6 +26,7 @@ public:
 	RentableCard* mortgage(Player* curPlayer);
 	RentableCard* unmortgage(Player* curPlayer);
 	std::optional<TradeOffer> proposeTrade(Player* proposer);
+	void getOutOfBankruptcy(Player* player);
 
 	// ======== CLI -> Engine ===========
 	bool acceptTrade(Player* player);

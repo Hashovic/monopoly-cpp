@@ -32,6 +32,7 @@ enum class ActionType {
 	AcceptTrade,
 	RejectTrade,
 
+	FixNegBalance,
 	EndTurn,
 };
 

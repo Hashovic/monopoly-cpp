@@ -14,6 +14,7 @@ public:
 	int getRentAmount(Game& game) override;
 	ActionResult resolve(Player& player, Game& game) override;
 
+	std::array<int, NUM_RAILROADS> getRawRent();
 private:
 	std::array<int, NUM_RAILROADS> rent;
 };

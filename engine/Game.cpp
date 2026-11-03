@@ -114,14 +114,14 @@ PlayerActionResult Game::step(const Action& action){
 			if(curPlayer.isInJail() && curPlayer.getGOJF() > 0){
 				curPlayer.decGOJF();
 				curPlayer.leaveJail();
-				rollDice(curPlayer);
+				playerAR = rollDice(curPlayer);
 			}
 			break;
 		case ActionType::PayJailFine:
 			if(curPlayer.isInJail()){
 				curPlayer.removeMoney(JAIL_LEAVE_FEE);
 				curPlayer.leaveJail();
-				rollDice(curPlayer);
+				playerAR = rollDice(curPlayer);
 			}
 			break;
 		case ActionType::EndTurn: {
@@ -220,9 +220,16 @@ std::vector<ActionType> Game::getLegalActions(Player* player){
 	std::vector<ActionType> legal;
 	// If the non-active player is given a turn, it should only be the case
 	// that they are able to accept or reject a trade, nothing else
-	if(player != activePlayer){
+	if(activeTrade && player != activePlayer){
 		legal.push_back(ActionType::AcceptTrade);
 		legal.push_back(ActionType::RejectTrade);
+		return legal;
+	}
+
+	if(player->getBalance() < 0){
+		legal.push_back(ActionType::FixNegBalance);
+		if(board.getPersonalSellable(player).size() > 0) legal.push_back(ActionType::SellHouse);
+		if(board.getPersonalMortgageable(player).size() > 0) legal.push_back(ActionType::Mortgage);
 		return legal;
 	}
 
@@ -242,11 +249,11 @@ std::vector<ActionType> Game::getLegalActions(Player* player){
 		}
 	}
 	if(!rolled){
-		legal.push_back(ActionType::RollDice);
 		if(player->isInJail()){
 			if(player->getBalance() > JAIL_LEAVE_FEE) legal.push_back(ActionType::PayJailFine);
 			if(player->getGOJF() > 0) legal.push_back(ActionType::UseGOJF);
 		}
+		legal.push_back(ActionType::RollDice);
 	}
 	else {
 		if(numRolledDoubles > 0) legal.push_back(ActionType::RollDice);

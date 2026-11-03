@@ -70,6 +70,10 @@ void Property::updateColorSetStatus(Board &board){
 
 }
 
+std::array<int, MAX_HOUSES+1> Property::getRawRent(){
+	return rent;
+}
+
 int Property::getRentAmount(Game&){
 	if(isColorSet && numHouses == 0) return rent[0]*2;
 	else return rent[numHouses];

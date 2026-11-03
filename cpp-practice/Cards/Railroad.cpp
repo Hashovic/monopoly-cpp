@@ -37,6 +37,7 @@ void Railroad::display(){
 	std::print("{:.21}\n", "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^");
 }
 
+
 int Railroad::getRentAmount(Game& game){
 	std::vector<Railroad*>& railroads = game.getBoard().getRailroads();
 
