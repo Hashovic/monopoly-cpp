@@ -6,10 +6,15 @@
 void test1(Game& game);
 
 int main(int argc, char** argv) {
-	Game game;
+	unsigned int seed = 0;
+	if(argc > 3 && std::strcmp(argv[2], "s") == 0) seed = static_cast<unsigned int>(std::stoul(argv[3]));
+
+	Game game = seed ? Game(seed) : Game();
+
 	CLI cli = CLI(game);
 	bool start = false;
 	std::string choice;
+	std::cout << "SEED: " << game.getSeed() << "\n";
 
 	while(!start){
 		std::cout << "<><><><> UofMopoly <><><><>\n" << "Would you like to play? (Y/n): ";
@@ -38,7 +43,6 @@ int main(int argc, char** argv) {
 }
 
 void test1(Game& game){
-	std::cout << "Hello!\n";
 	Player& player1 = game.getPlayers()[0];
 	Player& player2 = game.getPlayers()[1];
 	Player& player3 = game.getPlayers()[2];
@@ -59,6 +63,7 @@ void test1(Game& game){
 	Property* prop4 = dynamic_cast<Property*>(board.cards[23].get());
 	Property* prop5 = dynamic_cast<Property*>(board.cards[24].get());
 	Railroad* prop6 = dynamic_cast<Railroad*>(board.cards[25].get());
+
 
 	prop1->purchase(&player1, board);
 	prop2->purchase(&player1, board);

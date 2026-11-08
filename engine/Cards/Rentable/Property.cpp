@@ -85,7 +85,7 @@ void Property::changeOwnershipTo(Player* player, Board& board){
 }
 
 
-ActionResult Property::resolve(Player& player, Game& game){
+std::vector<ActionResult> Property::resolve(Player& player, Game& game){
 	Player* owner = whoOwnsMe();
 	bool isMortgaged = getMortgageStatus();
 
@@ -93,7 +93,8 @@ ActionResult Property::resolve(Player& player, Game& game){
 		owner != nullptr &&
 		owner != &player &&
 		!isMortgaged
-	) return player.giveMoneyTo(getRentAmount(game), *owner);
-	return ActionResult("UNOWNED");
+	) return { player.giveMoneyTo(getRentAmount(game), *owner) };
+
+	return { getName() + " is available for purchase" };
 }
 

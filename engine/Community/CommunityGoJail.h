@@ -7,7 +7,7 @@ class CommunityGoJail: public CommunityItem {
 public:
 	CommunityGoJail(std::string desc);
 
-	ActionResult resolve(Player& player, Game& game) override;
+	std::vector<ActionResult> resolve(Player& player, Game& game) override;
 };
 
 

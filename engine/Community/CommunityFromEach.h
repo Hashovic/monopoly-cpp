@@ -7,7 +7,7 @@ class CommunityFromEach: public CommunityItem {
 public:
 	CommunityFromEach(std::string desc, int amount);
 
-	ActionResult resolve(Player& player, Game& game) override;
+	std::vector<ActionResult> resolve(Player& player, Game& game) override;
 
 private:
 	int amount;

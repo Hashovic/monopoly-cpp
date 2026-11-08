@@ -24,6 +24,7 @@ public:
 	
 	// ======= END GAME ==========
 	int getNet(Board& board);
+	int getLiquid(Board& board);
 	bool isBankrupt();
 	void makeBankrupt();
 	bool checkIfBankrupt(Board& board);
@@ -39,12 +40,12 @@ public:
 	void addMoney(int amount);
 	void removeMoney(int amount);
 	ActionResult giveMoneyTo(int amount, Player &otherPlayer);
-	void buildHouse(Property* prop, Board& board);
-	void sellHouse(Property* prop, Board& board);
+	ActionResult buildHouse(Property* prop, Board& board);
+	ActionResult sellHouse(Property* prop, Board& board);
 	
 	//======== Mortgaging ========
-	void mortgage(RentableCard* card, Board& board);
-	void unmortgage(RentableCard* card, Board& board);
+	ActionResult mortgage(RentableCard* card, Board& board);
+	ActionResult unmortgage(RentableCard* card, Board& board);
 
 	// ======== Get Out of Jail Free =======
 	void incGOJF();

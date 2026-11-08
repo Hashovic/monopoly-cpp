@@ -1,16 +1,14 @@
 #include "CommunityPay.h"
 #include "../Player.h"
+#include <format>
 
 CommunityPay::CommunityPay(std::string desc, int amount):
 	CommunityItem(desc), amount(amount){}
 
 
-ActionResult CommunityPay::resolve(Player &player, Game &game){
+std::vector<ActionResult> CommunityPay::resolve(Player &player, Game &game){
 	player.removeMoney(amount);
 
-
-	return {
-		std::format("{} PAY ${}.", getDesc(), amount)
-	};
+	return { std::format("{} PAY ${}.", getDesc(), amount) };
 }
 

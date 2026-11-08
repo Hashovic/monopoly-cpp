@@ -2,15 +2,16 @@
 #include "../Player.h"
 #include <vector>
 #include "../Game.h"
+#include <format>
 
 CommunityMoveToUtil::CommunityMoveToUtil(std::string desc):
 	CommunityItem(desc){}
 
 
-ActionResult CommunityMoveToUtil::resolve(Player &player, Game &game){
+std::vector<ActionResult> CommunityMoveToUtil::resolve(Player &player, Game &game){
 	Board& board = game.getBoard();
 	int playerLoc = player.getLocation();
-	ActionResult ar1;
+	std::vector<ActionResult> ar2;
 
 	std::vector<int> locations;
 	int location;
@@ -38,14 +39,19 @@ ActionResult CommunityMoveToUtil::resolve(Player &player, Game &game){
 	int dice1 = game.getRandomInt(1, 6);
 	int dice2 = game.getRandomInt(1, 6);
 
+
 	game.setLatestDiceRoll(dice1 + dice2);
 	player.setCommunityMulti();
 
-	if(playerLoc <= location) ar1 = board.move(location - playerLoc, player, game);
-	else ar1 = board.move(location + NUM_CARDS - playerLoc, player, game);
+	std::vector<ActionResult> ar = {
+		std::format("{} ADVANCE TO THE NEAREST UTILITY.\nIF UNOWNED YOU MAY BUY IT.\nIF OWNED, ROLL THE DICE AND PAY OWNER 10x WHAT IS THROWN.", getDesc())
+	};
 
-	ActionResult ar2 = std::format("{} ADVANCE TO THE NEAREST UTILITY.\nIF UNOWNED YOU MAY BUY IT.\nIF OWNED, ROLL THE DICE AND PAY OWNER 10x WHAT IS THROWN.", getDesc());
+	if(playerLoc <= location) ar2 = board.move(location - playerLoc, player, game);
+	else ar2 = board.move(location + NUM_CARDS - playerLoc, player, game);
 
-	return ar1 + ar2;
+	ar.insert(ar.end(), ar2.begin(), ar2.end());
+
+	return ar;
 }
 

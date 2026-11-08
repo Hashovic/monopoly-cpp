@@ -1,5 +1,6 @@
 #include "RentableCard.h"
 #include "../../Player.h"
+#include <format>
 
 RentableCard::RentableCard(std::string name, int price):
 	Card(name), price(price)
@@ -43,16 +44,16 @@ int RentableCard::getUnmortgageValue(){
 	return 1.1*price/2;
 }
 
-void RentableCard::purchase(Player* player, Board& board){
-	if(!owner){
-		player->removeMoney(getPrice());
-		changeOwnershipTo(player, board);
-	}
+ActionResult RentableCard::purchase(Player* player, Board& board){
+	return purchase(player, board, getPrice());
 }
 
-void RentableCard::purchase(Player* player, Board& board, int bidAmount){
+ActionResult RentableCard::purchase(Player* player, Board& board, int purchaseAmount){
 	if(!owner){
-		player->removeMoney(bidAmount);
+		if(player->getBalance() < purchaseAmount) return {false, "does not have required funds"};
+		player->removeMoney(purchaseAmount);
 		changeOwnershipTo(player, board);
+		return {std::format("purchased {} for ${}", getName(), purchaseAmount)};
 	}
+	return {false, "INVALID ACTION"};
 }

@@ -5,6 +5,7 @@
 #include "Constants.h"
 #include "Game.h"
 #include <format>
+#include <iostream>
 #include <vector>
 
 Player::Player(std::string name, int bal, int loc):
@@ -25,41 +26,45 @@ int Player::getBalance(){
 
 int Player::getNet(Board& board){
 	int net = balance;
-
 	std::vector<Property*> props = board.getPersonalProps(this);
 	std::vector<RentableCard*> cards = board.getPersonal(this);
 
 	for(Property* prop: props) {
 		net += prop->getNumHouses() * prop->getPricePerHouse();
 	}
-
 	for(RentableCard* card: cards){
 		if(card->getMortgageStatus()) net += card->getMortgageValue();
 		else net += card->getPrice();
 	}
 
 	net += getGOJF() * JAIL_LEAVE_FEE;
+	std::cout << net << "\n";
 
 	return net;
 }
 
-bool Player::checkIfBankrupt(Board& board){
-	int money = balance;
+int Player::getLiquid(Board& board){
+	int liquid = balance;
 
 	std::vector<Property*> props = board.getPersonalProps(this);
 	std::vector<RentableCard*> cards = board.getPersonal(this);
 
-	for(Property* prop: props){
-		money += prop->getNumHouses() * prop->getPricePerHouse() / 2;
+	// amount from selling houses
+	for(Property* prop: props) liquid += prop->getNumHouses() * prop->getPricePerHouse() / 2;
+
+	// if not mortgaged, get mortgage value
+	for(RentableCard* card: cards) if(!card->getMortgageStatus()) liquid += card->getMortgageValue();
+	
+	return liquid;
+}
+
+bool Player::checkIfBankrupt(Board& board){
+	int liquid = getLiquid(board);
+
+	if(liquid < 0){
+		return true;
 	}
-
-	for(RentableCard* card: cards){
-		if(!card->getMortgageStatus()) money += card->getMortgageValue();
-	}
-
-	if(money < 0) balance = money;
-
-	return money < 0;
+	return false;
 }
 
 void Player::moveTo(int space){
@@ -96,48 +101,62 @@ void Player::removeMoney(int amount){
 	balance -= amount;
 }
 
-void Player::buildHouse(Property* prop, Board& board){
+ActionResult Player::buildHouse(Property* prop, Board& board){
 	std::vector<Property*> buildable = board.getPersonalBuildable(this);
 
 	for(Property* choice: buildable){
 		if(choice == prop) {
 			prop->addHouse();
-			break;
+			return {
+				std::format("built house on {}", prop->getName())
+			};
 		}
 	}
+
+	return {false, "INVALID"};
 }
 
-void Player::sellHouse(Property* prop, Board& board){
+ActionResult Player::sellHouse(Property* prop, Board& board){
 	std::vector<Property*> sellable = board.getPersonalSellable(this);
 
 	for(Property* choice: sellable){
 		if(choice == prop) {
 			prop->sellHouse();
-			break;
+			return {
+				std::format("sold house on {}", prop->getName())
+			};
 		}
 	}
+	return {false, "INVALID"};
 }
 
-void Player::mortgage(RentableCard* card, Board& board){
+ActionResult Player::mortgage(RentableCard* card, Board& board){
 	std::vector<RentableCard*> mortgageable = board.getPersonalMortgageable(this);
 
 	for(RentableCard* choice: mortgageable){
 		if(choice == card){
 			card->mortgage();
-			break;
+			return {
+				std::format("mortgaged {}", card->getName())
+			};
 		}
 	}
+
+	return {false, "INVALID"};
 }
 
-void Player::unmortgage(RentableCard* card, Board& board){
+ActionResult Player::unmortgage(RentableCard* card, Board& board){
 	std::vector<RentableCard*> unmortgageable = board.getPersonalUnmortgageable(this);
 
 	for(RentableCard* choice: unmortgageable){
 		if(choice == card){
 			card->unmortgage();
-			break;
+			return {
+				std::format("unmortgaged {}", card->getName())
+			};
 		}
 	}
+	return {false, "INVALID"};
 }
 
 void Player::acceptTrade(TradeOffer offer, Board& board) {
@@ -172,7 +191,8 @@ void Player::transferCards(std::vector<RentableCard*> cards, Player *otherPlayer
 ActionResult Player::giveMoneyTo(int amount, Player &otherPlayer){
 	removeMoney(amount);
 	otherPlayer.addMoney(amount);
-	return ActionResult(std::format("{1} <> -{0}\n{2} <> +{0}", amount, getName(), otherPlayer.getName()));
+	// return ActionResult(std::format("{1} <> -{0}\n{2} <> +{0}", amount, getName(), otherPlayer.getName()));
+	return ActionResult(std::format("paid ${} in rent to {}", amount, otherPlayer.getName()));
 }
 
 bool Player::isBankrupt(){

@@ -13,7 +13,12 @@
 CLI::CLI(Game& game): game(game) {}
 
 void CLI::update(){
-	Player* curPlayer = game.getActivePlayer();
+	Player* curPlayer;
+
+	if(game.getAuxPlayer() != nullptr){
+		curPlayer = game.getAuxPlayer();
+	}
+	else curPlayer = game.getActivePlayer();
 
 	std::cout << "\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n";
 	std::cout << curPlayer->getName() << ": ($" << curPlayer->getBalance() << ")\n";
@@ -145,7 +150,7 @@ void CLI::playTurn(Player* player){
 
 		// to prevent default prompt from displaying
 		if(override){
-			game.step(chosenAction);
+			outputPlayerAR(game.step(chosenAction), false);
 			break;
 		}
 
@@ -155,7 +160,7 @@ void CLI::playTurn(Player* player){
 		if(choice.empty()){
 			if(canRoll){
 				chosenAction.type = ActionType::RollDice;
-				outputPlayerAR(game.step(chosenAction));
+				outputPlayerAR(game.step(chosenAction), true);
 			}
 			else if(canEnd){
 				finished = true;
@@ -217,29 +222,29 @@ void CLI::playTurn(Player* player){
 		}
 		else if(canPay && (choice == "p" || choice == "P")){
 			chosenAction.type = ActionType::PayJailFine;
-			outputPlayerAR(game.step(chosenAction));
+			outputPlayerAR(game.step(chosenAction), true);
 		}
 		else if(canGOJF && (choice == "f" || choice == "F")){
 			chosenAction.type = ActionType::UseGOJF;
-			outputPlayerAR(game.step(chosenAction));
+			outputPlayerAR(game.step(chosenAction), true);
 		}
 
 	}
 }
 
-void CLI::outputPlayerAR(PlayerActionResult pAR){
+void CLI::outputPlayerAR(PlayerActionResult pAR, bool startOfTurn){
 	Player* player = pAR.player;
 	std::vector<ActionResult>& actionResults = pAR.ar;
 
-	std::cout << player->getName() << "\n";
+	std::string name = player->getName();
+	if(startOfTurn) std::print("{}'s turn\n", name);
 	for(ActionResult ar: actionResults){
-		std::cout << ar.message << "\n";
+		std::cout << name << " " << ar.message << "\n";
 	}
 }
 
 void CLI::runAuction(){
-	Player* bidder = game.getActivePlayer();
-
+	Player* bidder = game.getAuxPlayer();
 	Auction* auction = game.getActiveAuction();
 
 	if(auction == nullptr) return;
@@ -248,6 +253,7 @@ void CLI::runAuction(){
 	bool completed = false;
 
 	while(!completed){
+		bidder = game.getAuxPlayer();
 		chosenAction.player = bidder;
 		int amount = bid(bidder, auction);
 		if(amount == 0) chosenAction.type = ActionType::Fold;
@@ -255,10 +261,7 @@ void CLI::runAuction(){
 			chosenAction.type = ActionType::Bid;
 			chosenAction.target = amount;
 		}
-
-		bidder = getNextBidder(bidder, game.getActiveAuction());
-
-		game.step(chosenAction);
+		outputPlayerAR(game.step(chosenAction), false);
 		completed = game.getActiveAuction() == nullptr;
 	}
 }
@@ -272,7 +275,7 @@ void CLI::getOutOfBankruptcy(Player* player){
 	while(player->getBalance() < 0 && !game.isOver()){
 		std::vector<ActionType> legalActions = game.getLegalActions(player);
 		count = 0;
-		prompt = std::format("What would you like to do (balance: {})\n(0) -> GIVE UP", player->getBalance());
+		prompt = std::format("What would you like to do (balance: {}, liquid: {})\n(0) -> GIVE UP", player->getBalance(), player->getLiquid(game.getBoard()));
 		for(ActionType legal: legalActions){
 			switch(legal){
 				case ActionType::SellHouse:
@@ -326,7 +329,6 @@ void CLI::getOutOfBankruptcy(Player* player){
 	}
 }
 
-// I'm getting the next player after the player has already been removed WILL ALWAYS RETURN NULL!!!
 Player* CLI::getNextBidder(Player* curPlayer, Auction* auction){
 	Player* next = nullptr;
 	std::vector<Player*> biddingPlayers = auction->biddingPlayers;
@@ -406,40 +408,14 @@ int CLI::bid(Player* player, Auction* auction){
 }
 
 void CLI::getStandings(){
-	std::vector<Player*> standings;
-	for(Player& p: game.getPlayers()){
-		int net = p.getNet(game.getBoard());
-		std::cout << "\n\n\nNET: " << net << "  " << p.getName();
-		if(standings.empty()) standings.push_back(&p);
-		else{
-			bool added = false;
-			for(int i = 0; i < standings.size(); i++){
-				if(standings[i]->getNet(game.getBoard()) <= net){
-					standings.insert(standings.begin()+i, &p);
-					added = true;
-					break;
-				}
-			}
-			if(!added) standings.push_back(&p);
-		}
-	}
-
+	std::vector<Player*> standings = game.getStandings();
 	for(int i = 0; i < standings.size(); i++){
-		int tieOffset = 0;
-		bool tie = false;
+		std::string name = standings[i]->getName();
 
-		if(i == 0) {
-			std::cout << "\nYOUR CHAMPION IS " << standings[i]->getName() << ". CONGRATS!\n";
-		}
-		else if(i == 1) {
-			std::cout << "2nd PLACE: " << standings[i]->getName() << ".\n";
-		}
-		else if(i == 2) {
-			std::cout << "3rd PLACE: " << standings[i]->getName() << ".\n";
-		}
-		else {
-			std::cout << i+1 << "th PLACE: " << standings[i]->getName() << ".\n";
-		}
+		if(i == 0) std::print("\nYOUR CHAMPION IS {}. CONGRATS!\n", name);
+		else if(i == 1) std::print("2nd place: {}.\n", name);
+		else if(i == 2) std::print("3rd place: {}.\n", name);
+		else std::print("{}th place: {}.\n", i+1, name);
 	}
 }
 
@@ -459,7 +435,7 @@ PropSelection CLI::buyProp(Player* player){
 
 			if(confirm.empty() || confirm == "Y" || confirm == "y"){
 				done = true;
-				std::cout << "\nPurchased!\n";
+				// std::cout << "\nPurchased!\n";
 				accepted = true;
 			}
 			else if(confirm == "N" || confirm == "n"){
@@ -492,12 +468,12 @@ Property* CLI::buildHouse(Player* curPlayer){
 		std::cout << "\nBuild Choices:";
 		std::cout <<  "\n( 0 ) -> Exit";
 		for(int i = 0; i < buildable.size(); i++){
-			std::cout <<  "\n( " <<  i+1 << " ) -> "
-				<< buildable[i]->getName()
-				<< " = " << buildable[i]->getNumHouses() << " houses "
-				<< "(-" << buildable[i]->getPricePerHouse() << ")";
+			std::print("\n( {} ) -> {} = {} houses (-{})", i+1,
+				buildable[i]->getName(),
+				buildable[i]->getNumHouses(),
+				buildable[i]->getPricePerHouse()
+			);
 		}
-
 		do {
 			std::cout << "\nChoose Number > ";
 
@@ -532,10 +508,11 @@ Property* CLI::sellHouse(Player* curPlayer){
 		std::cout << "\nSell Choices:";
 		std::cout <<  "\n( 0 ) -> Exit";
 		for(int i = 0; i < sellable.size(); i++){
-			std::cout <<  "\n( " <<  i+1 << " ) -> "
-				<< sellable[i]->getName()
-				<< " = " << sellable[i]->getNumHouses() << " houses "
-				<< "(+" << sellable[i]->getPricePerHouse() / 2 << ")";
+			std::print("\n( {} ) -> {} = {} houses (+{})", i+1,
+				sellable[i]->getName(),
+				sellable[i]->getNumHouses(),
+				sellable[i]->getPricePerHouse()
+			);
 		}
 
 		do {
@@ -569,13 +546,14 @@ RentableCard* CLI::mortgage(Player* curPlayer){
 
 	if(!completed){
 		int choice;
-		std::cout << "\nMortgage Choices:";
+		std::cout << "\nMortgage Choices: (bal = " << curPlayer->getBalance() << ")";
 		std::cout <<  "\n( 0 ) -> Exit";
 		for(int i = 0; i < mortgageable.size(); i++){
-			std::cout <<  "\n( " <<  i+1 << " ) -> "
-				<< mortgageable[i]->getName();
+			std::print("\n( {} ) -> {} (+{})",
+				i+1, mortgageable[i]->getName(),
+				mortgageable[i]->getMortgageValue()
+			);
 		}
-
 		do {
 			std::cout << "\nChoose Number > ";
 
@@ -607,11 +585,13 @@ RentableCard* CLI::unmortgage(Player* curPlayer){
 
 	if(!completed){
 		int choice;
-		std::cout << "\nUnmortgage Choices:";
+		std::cout << "\nUnmortgage Choices: (bal = " << curPlayer->getBalance() << ")";
 		std::cout <<  "\n( 0 ) -> Exit";
 		for(int i = 0; i < unmortgageable.size(); i++){
-			std::cout <<  "\n( " <<  i+1 << " ) -> "
-				<< unmortgageable[i]->getName();
+			std::print("\n( {} ) -> {} (-{})",
+				i+1, unmortgageable[i]->getName(),
+				unmortgageable[i]->getMortgageValue()
+			);
 		}
 
 		do {
@@ -1197,8 +1177,9 @@ void CLI::displayCard(RentableCard* card){
 		pState = ' ';
 		mState = ' ';
 		auto mult = util->getRawMultiplier();
-		if(rail->whoOwnsMe() == nullptr) pState = '*';
-		if(rail->getMortgageStatus()) mState = '*';
+		std::cout << mult.size();
+		if(util->whoOwnsMe() == nullptr) pState = '*';
+		if(util->getMortgageStatus()) mState = '*';
 
 		std::print("\n {:.19} \n", "--------------------------------------");
 		std::print("| {:<17} |\n", util->getName());

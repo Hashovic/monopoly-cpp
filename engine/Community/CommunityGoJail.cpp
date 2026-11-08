@@ -1,12 +1,13 @@
 #include "CommunityGoJail.h"
 #include "../Player.h"
 #include "../Game.h"
+#include <format>
 
 CommunityGoJail::CommunityGoJail(std::string desc):
 	CommunityItem(desc){}
 
 
-ActionResult CommunityGoJail::resolve(Player &player, Game &game){
+std::vector<ActionResult> CommunityGoJail::resolve(Player &player, Game &game){
 	player.goToJail(game.getBoard());
 
 	return {

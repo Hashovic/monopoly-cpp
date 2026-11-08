@@ -24,19 +24,21 @@ std::array<int, NUM_RAILROADS> Railroad::getRawRent(){
 	return rent;
 }
 
-ActionResult Railroad::resolve(Player& player, Game& game){
+std::vector<ActionResult> Railroad::resolve(Player& player, Game& game){
 	Player* owner = whoOwnsMe();
 	bool isMortgaged = getMortgageStatus();
+	ActionResult ar;
 
-	if(owner == nullptr) return ActionResult("UNOWNED");
+	if(owner == nullptr) return { getName() + " is available for purchase" };
 
 	if(owner == &player || isMortgaged){
 		player.resetCommunityMulti();
-		return ActionResult("owned by you");
+		ar = {"owned by you"};
 	}
 	else {
 		player.giveMoneyTo(getRentAmount(game)*(player.getCommunityMulti()), *owner);
 		player.resetCommunityMulti();
-		return ActionResult(std::format("owned by {}", owner->getName()));
+		ar = { std::format("owned by {}", owner->getName()) };
 	}
+	return { ar };
 }

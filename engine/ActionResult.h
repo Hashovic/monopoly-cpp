@@ -13,6 +13,7 @@ struct ActionResult {
 };
 
 ActionResult operator+(const ActionResult& ar1, const ActionResult& ar2);
+ActionResult& operator+=(ActionResult& ar1, const ActionResult& ar2);
 
 struct PlayerActionResult {
 	PlayerActionResult();

@@ -1,11 +1,40 @@
-1 -> Run and Fix bugs that you find
-	> Landing on utility = seg fault (after rolling doubles?)
+-> Improve PlayerActionResult output functionality. ex.
+	> Player 01's turn
+	> Player 01 rolled 6 & 3 (9)
+	> Player 01 landed on Card 05
+	> Player 01 Card 05 is available for purchase ***
+		> The player being mentioned for the first 3 is good but the last one is unwanted
+
+-> FOR WINNING AN AUCTION, I CAN SET WINNER TO BE THE AUX PLAYER AND THEN WHENEVER A NEW TURN COMES, THEY WILL ONLY HAVE THE LEGAL ACTION TO "RECEIVE PROP"
+
+-> Figure out how you want to handle someone's money going below 0
+	> Maybe create "auxiliary active player" who is active only in case of bankruptcy (maybe even bidding)
+	> MAKE SURE THIS IS WORKING AND THEN START WORKING ON A HEURISTIC BOT
+
+-> Add a bot
+	> So that I can play against it...
+
+-> Run and Fix bugs that you find
 	> Move to Community Cards dont allow buying the card you land on
 	> Bankruptcy Checks suck
+	> Landing on GO TO JAIL doesn't end your turn (and it doesn't end)
 
-2 -> Figure out how you want to handle someone's money going below 0
-	> Maybe create "auxiliary active player" who is active only in case of bankruptcy (maybe even bidding)
 
-3 -> Create a good way to setup a game midway through for incremental testing
+-> GUI!
 
-4 -> GUI!
+-> Improve Action Result output
+	[] > Player1's turn 
+	[] > Player1 rolled 3 and 6
+	[] > Player2 rolled 3 and 3 (doubles!)
+	[] > Player1 moved to Adidas
+	[] > Adidas is available for purchase
+	[] > Player1 paid $80 rent to Player2
+	[] > Player1 moved to Community Chest
+		[] > italics funnymsg
+		[] > received $1000
+	
+	[] > Auction started for Toyota
+	[] > Player1 passed
+	[] > Player2 bid $3k
+	[] > Player3 bid $3.4k
+	[] > Player1 bought Amazon for $2600

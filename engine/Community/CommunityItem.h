@@ -1,6 +1,5 @@
 #pragma once
 #include <string>
-#include <format>
 #include "../ActionResult.h"
 
 class Player;
@@ -12,7 +11,7 @@ public:
 
 	std::string getDesc();
 
-	virtual ActionResult resolve(Player& player, Game& game) = 0;
+	virtual std::vector<ActionResult> resolve(Player& player, Game& game) = 0;
 	virtual ~CommunityItem() = default;
 
 private:

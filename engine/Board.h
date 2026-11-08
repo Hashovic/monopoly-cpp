@@ -14,7 +14,7 @@ class Board {
 public:
 	Board();
 
-	ActionResult move(int spaces, Player &player, Game& game);
+	std::vector<ActionResult> move(int spaces, Player &player, Game& game);
 
 	std::array<std::unique_ptr<Card>, NUM_CARDS> cards; // actual cards
 

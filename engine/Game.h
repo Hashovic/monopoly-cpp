@@ -37,6 +37,7 @@ enum class ActionType {
 };
 
 // FROM PERSPECTIVE OF THE ONE OFFERING
+// i.e. give = what the proposer is giving
 // (would be opposite for recepient)
 struct TradeOffer {
 	Player* proposer;
@@ -60,40 +61,48 @@ struct Action {
 	ActionType type;
 	Player* player;
 
-	std::variant<Property*, RentableCard*, Player*, TradeOffer, int> target;
+	std::variant<Property*,RentableCard*, Player*, TradeOffer, int> target;
 };
 
 class Game {
 public:
 	Game();
+	Game(unsigned int seed);
 
+	// ======== ACTIONS ======== 
 	PlayerActionResult step(const Action& action);
-	std::vector<ActionType> getLegalActions(Player* player);
+
+	// ======== END GAME ======== 
+	void checkBankrupt();
 	void endGame();
 	bool isOver();
 	
-	// void getStandings();
-	void checkBankrupt();
-	
+	// ======== DICE ========
+	void setLatestDiceRoll(int roll);
+	std::vector<ActionResult> rollDice(Player& player);
+
+	// ======== GETTERS ========
 	Board& getBoard();
 	std::vector<Player>& getPlayers();
-
+	std::optional<TradeOffer>& getActiveTrade();
+	std::vector<ActionType> getLegalActions(Player* player);
+	Player* getActivePlayer();
+	Player* getAuxPlayer();
+	Player* getNextBidder();
+	Auction* getActiveAuction();
 	int getTurn();
 	int getLatestDiceRoll();
-	void setLatestDiceRoll(int roll);
-	
-	PlayerActionResult rollDice(Player& player);
 	int getRandomInt(int min, int max);
-
-	std::optional<TradeOffer>& getActiveTrade();
-	Player* getActivePlayer();
-	Auction* getActiveAuction();
+	std::vector<Player*> getStandings();
+	unsigned int getSeed();
 
 private:
 	std::vector<Player> players;
+	unsigned int seed;
 	std::mt19937 gen;
 	Board board;
 	Player* activePlayer;
+	Player* auxPlayer = nullptr;
 	bool rolled = false;
 	bool returnedToBank = false;
 	std::optional<TradeOffer> activeTrade = std::nullopt;

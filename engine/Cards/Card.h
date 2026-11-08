@@ -12,7 +12,7 @@ public:
 	std::string getName();
 
 	virtual ~Card() = default;
-	virtual ActionResult resolve(Player& player, Game& game) = 0;
+	virtual std::vector<ActionResult> resolve(Player& player, Game& game) = 0;
 
 private:
 	std::string name;

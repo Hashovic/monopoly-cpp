@@ -1,5 +1,6 @@
 #include "ofApp.h"
 #include "Button.h"
+#include "ofAppRunner.h"
 #include "ofEvents.h"
 #include "ofGraphics.h"
 
@@ -7,6 +8,7 @@
 //--------------------------------------------------------------
 
 ofApp::ofApp():
+	startButton(pixBlockSize, start.x, start.y, 8, 3, "START"),
 	button1(pixBlockSize, start.x, numSubSections+start.y+1, 8, 3, "Hello World!"),
 	button2(pixBlockSize, start.x + 9, numSubSections+start.y+1, 8, 3, "Hello World2!"),
 	button3(pixBlockSize, start.x + 18, numSubSections+start.y+1, 8, 3, "Hello World3!"),
@@ -19,17 +21,18 @@ void ofApp::setup(){
 	ofSetBackgroundColor(255);
 	ofSetCircleResolution(100);
 	font.load("JetBrainsMonoNerdFontMono-Regular.ttf", 16);
-	state = GameState::Game;
+	state = GameState::Start;
+	centerColor.set(255);
 }
 
 
 //--------------------------------------------------------------
 void ofApp::update(){
+	// float dt = ofGetLastFrameTime();
+	// playerX += velX * dt;
 	if(state == GameState::Start){
-
 	}
 	else if(state == GameState::Game){
-
 	}
 	else if(state == GameState::End){
 	}
@@ -38,7 +41,7 @@ void ofApp::update(){
 //--------------------------------------------------------------
 void ofApp::draw(){
 	if(state == GameState::Start){
-
+		startButton.draw();
 	}
 	else if(state == GameState::Game){
 		drawGrid();
@@ -59,7 +62,7 @@ void ofApp::draw(){
 	}
 }
 
-void ofApp::drawPlayer(int x, int y, float scale, ofColor color){
+void ofApp::drawPlayer(float x, float y, float scale, ofColor color){
 	ofNoFill();
 	ofSetColor(color);
 	ofPushMatrix();
@@ -139,7 +142,7 @@ void ofApp::drawPlainCard(int gridWidth, int gridHeight, ofColor color){
 
 void ofApp::drawCenter(){
 	ofFill();
-	ofSetColor(255);
+	ofSetColor(centerColor);
 	ofDrawRectangle((start.x+5)*pixBlockSize, (start.y+5)*pixBlockSize, pixBlockSize * 27, pixBlockSize * 27);
 }
 
@@ -194,12 +197,16 @@ void ofApp::mouseDragged(int x, int y, int button){
 
 //--------------------------------------------------------------
 void ofApp::mousePressed(int x, int y, int button){
-
+	if(button == OF_MOUSE_BUTTON_1 && startButton.isClicked()) state = GameState::Game;
+	if(button == OF_MOUSE_BUTTON_1 && button1.isClicked()) centerColor.set(0,0,0);
+	if(button == OF_MOUSE_BUTTON_1 && button2.isClicked()) centerColor.set(0,0,255);
+	if(button == OF_MOUSE_BUTTON_1 && button3.isClicked()) centerColor.set(0,255,0);
+	if(button == OF_MOUSE_BUTTON_1 && button4.isClicked()) centerColor.set(0,255,255);
+	if(button == OF_MOUSE_BUTTON_1 && button5.isClicked()) centerColor.set(255,0,0);
 }
 
 //--------------------------------------------------------------
 void ofApp::mouseReleased(int x, int y, int button){
-	if(button == OF_MOUSE_BUTTON_1 && button1.isClicked()) std::cout << "CLICKED BUTTON 1";
 }
 
 //--------------------------------------------------------------

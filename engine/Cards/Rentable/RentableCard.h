@@ -22,8 +22,8 @@ public:
 	int getUnmortgageValue();
 	
 	virtual int getRentAmount(Game& game) = 0;
-	void purchase(Player* player, Board& board);
-	void purchase(Player* player, Board& board, int bidAmount);
+	ActionResult purchase(Player* player, Board& board);
+	ActionResult purchase(Player* player, Board& board, int bidAmount);
 
 private:
 	int price; // price to purchase

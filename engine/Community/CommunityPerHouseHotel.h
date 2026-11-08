@@ -7,7 +7,7 @@ class CommunityPerHouseHotel: public CommunityItem {
 public:
 	CommunityPerHouseHotel(std::string desc, int amountHouse, int amountHotel);
 
-	ActionResult resolve(Player& player, Game& game) override;
+	std::vector<ActionResult> resolve(Player& player, Game& game) override;
 
 private:
 	int amountHouse;

@@ -127,9 +127,10 @@ Board::Board():
 	communityPointer = 0;
 }
 
-ActionResult Board::move(int spaces, Player& player, Game& game){
+std::vector<ActionResult> Board::move(int spaces, Player& player, Game& game){
 	int loc = player.getLocation();
 	loc += spaces;
+	std::vector<ActionResult> ar2;
 
 	if(loc >= NUM_CARDS){
 		loc %= NUM_CARDS;
@@ -138,9 +139,14 @@ ActionResult Board::move(int spaces, Player& player, Game& game){
 
 	player.moveTo(loc);
 
-	ActionResult ar = std::format("landed on {}", cards[player.getLocation()]->getName());
+	std::vector<ActionResult> ar = {
+		std::format("landed on {}", cards[player.getLocation()]->getName())
+	};
+ 	ar2 = cards[player.getLocation()]->resolve(player, game);
 
-	return ar + cards[player.getLocation()]->resolve(player, game);
+	ar.insert(ar.end(), ar2.begin(), ar2.end());
+
+	return ar;
 }
 
 

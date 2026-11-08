@@ -1,12 +1,13 @@
 #include "CommunityFromEach.h"
 #include "../Player.h"
 #include "../Game.h"
+#include <format>
 
 CommunityFromEach::CommunityFromEach(std::string desc, int amount):
 	CommunityItem(desc), amount(amount){}
 
 
-ActionResult CommunityFromEach::resolve(Player &player, Game &game){
+std::vector<ActionResult> CommunityFromEach::resolve(Player &player, Game &game){
 	Player* otherPlayer;
 
 	for(int i = 0; i < game.getPlayers().size(); i++){

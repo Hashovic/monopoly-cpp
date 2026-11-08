@@ -1,12 +1,13 @@
 #include "CommunityPerHouseHotel.h"
 #include "../Player.h"
 #include "../Game.h"
+#include <format>
 
 CommunityPerHouseHotel::CommunityPerHouseHotel(std::string desc, int amountHouse, int amountHotel):
 	CommunityItem(desc), amountHouse(amountHouse), amountHotel(amountHotel){}
 
 
-ActionResult CommunityPerHouseHotel::resolve(Player &player, Game &game){
+std::vector<ActionResult> CommunityPerHouseHotel::resolve(Player &player, Game &game){
 	Board& board = game.getBoard();
 	int cost = 0;
 

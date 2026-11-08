@@ -11,6 +11,13 @@ ActionResult operator+(const ActionResult& a, const ActionResult& b) {
 	};
 }
 
+ActionResult& operator+=(ActionResult& a, const ActionResult& b) {
+	a.success = a.success && b.success;
+	a.message += "\n" + b.message;
+	
+	return a;
+}
+
 
 PlayerActionResult::PlayerActionResult(){}
 PlayerActionResult::PlayerActionResult(Player* player): player(player){}

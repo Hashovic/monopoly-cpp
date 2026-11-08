@@ -9,7 +9,7 @@ class Taxes: public Card {
 public:
 	Taxes(std::string name, int taxAmount);
 	
-	ActionResult resolve(Player& player, Game& game) override;
+	std::vector<ActionResult> resolve(Player& player, Game& game) override;
 
 private:
 	int taxAmount;

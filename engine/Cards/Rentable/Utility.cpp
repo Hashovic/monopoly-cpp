@@ -33,21 +33,23 @@ std::array<int, NUM_UTIL> Utility::getRawMultiplier(){
 	return multiplier;
 }
 
-ActionResult Utility::resolve(Player& player, Game& game){
+std::vector<ActionResult> Utility::resolve(Player& player, Game& game){
 	Player* owner = whoOwnsMe();
 	bool isMortgaged = getMortgageStatus();
+	ActionResult ar;
 
-	if(owner == nullptr) return ActionResult("UNOWNED");
+	if(owner == nullptr) return { getName() + " is avaiable for purchase" };
 
 	if(owner == &player || isMortgaged) {
 		player.resetCommunityMulti();
-		return ActionResult("owned by you");
+		ar = { "owned by you" };
 	}
 	else {
 		if(player.getCommunityMulti() == 2) player.giveMoneyTo(game.getLatestDiceRoll()*multiplier[multiplier.size()-1], *owner);
 		else player.giveMoneyTo(getRentAmount(game), *owner);
 
 		player.resetCommunityMulti();
-		return ActionResult(std::format("owned by {}", owner->getName()));
+		ar = { std::format("owned by {}", owner->getName()) };
 	}
+	return { ar };
 }

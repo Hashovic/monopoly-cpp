@@ -36,7 +36,7 @@ public:
 	Player* getNextBidder(Player* player, Auction* auction);
 
 	// ======== Action Results ==========
-	void outputPlayerAR(PlayerActionResult pAR);
+	void outputPlayerAR(PlayerActionResult pAR, bool startOfTurn);
 
 private:
 	Game& game;

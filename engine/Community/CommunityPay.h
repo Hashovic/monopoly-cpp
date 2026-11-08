@@ -7,7 +7,7 @@ class CommunityPay: public CommunityItem {
 public:
 	CommunityPay(std::string desc, int amount);
 
-	ActionResult resolve(Player& player, Game& game) override;
+	std::vector<ActionResult> resolve(Player& player, Game& game) override;
 
 private:
 	int amount;

@@ -9,5 +9,5 @@ class GoJail: public Card {
 public:
 	GoJail(std::string name);
 
-	ActionResult resolve(Player& player, Game& game) override;
+	std::vector<ActionResult> resolve(Player& player, Game& game) override;
 };

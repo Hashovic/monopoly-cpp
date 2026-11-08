@@ -12,7 +12,7 @@ public:
 	Railroad(std::string name, int price);
 
 	int getRentAmount(Game& game) override;
-	ActionResult resolve(Player& player, Game& game) override;
+	std::vector<ActionResult> resolve(Player& player, Game& game) override;
 
 	std::array<int, NUM_RAILROADS> getRawRent();
 private:

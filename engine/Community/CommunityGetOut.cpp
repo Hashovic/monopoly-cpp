@@ -1,11 +1,12 @@
 #include "CommunityGetOut.h"
 #include "../Player.h"
+#include <format>
 
 CommunityGetOut::CommunityGetOut(std::string desc):
 	CommunityItem(desc){}
 
 
-ActionResult CommunityGetOut::resolve(Player &player, Game &game){
+std::vector<ActionResult> CommunityGetOut::resolve(Player &player, Game &game){
 	player.incGOJF();
 
 	return {

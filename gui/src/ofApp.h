@@ -40,7 +40,7 @@ public:
 	void drawCenter();
 
 	// ======== Players ========
-	void drawPlayer(int x, int y, float scale, ofColor color = {0, 0, 0});
+	void drawPlayer(float x, float y, float scale, ofColor color = {0, 0, 0});
 
 private:
 	ofVec2f start = {3,3};
@@ -50,7 +50,10 @@ private:
 	ofTrueTypeFont font;
 	GameState state;
 
-	// BUTTONS
+	ofColor centerColor;
+
+	// ======== BUTTONS ======== 
+	Button startButton;
 	Button button1;
 	Button button2;
 	Button button3;

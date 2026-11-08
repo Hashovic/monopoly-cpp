@@ -7,7 +7,7 @@ class CommunityGetOut: public CommunityItem {
 public:
 	CommunityGetOut(std::string desc);
 
-	ActionResult resolve(Player& player, Game& game) override;
+	std::vector<ActionResult> resolve(Player& player, Game& game) override;
 };
 
 
