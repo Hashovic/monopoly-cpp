@@ -26,7 +26,7 @@
 #include <random>
 
 
-Board::Board():
+Board::Board(std::mt19937& gen):
 	colorSetCombos(NUM_COLOR_SETS)
 {
 	cards = {
@@ -119,9 +119,6 @@ Board::Board():
 		std::make_unique<CommunityMoveTo>("Funny Msg 31!", FIRST_RR),
 		std::make_unique<CommunityMoveTo>("Funny Msg 32!", ILLINOIS),
 	};
-
-	std::random_device rd;
-	std::mt19937 gen(rd());
 
 	std::shuffle(communityChest.begin(), communityChest.end(), gen);
 	communityPointer = 0;

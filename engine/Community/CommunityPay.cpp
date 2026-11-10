@@ -9,6 +9,6 @@ CommunityPay::CommunityPay(std::string desc, int amount):
 std::vector<ActionResult> CommunityPay::resolve(Player &player, Game &game){
 	player.removeMoney(amount);
 
-	return { std::format("{} PAY ${}.", getDesc(), amount) };
+	return {{ true, std::format("{} PAY ${}.", getDesc(), amount), true }};
 }
 

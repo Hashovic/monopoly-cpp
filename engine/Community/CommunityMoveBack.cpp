@@ -19,7 +19,7 @@ std::vector<ActionResult> CommunityMoveBack::resolve(Player &player, Game &game)
 
 	player.moveTo(newLoc);
 	ar.push_back({
-		std::format("{} MOVE BACK {} SPACES.", getDesc(), spaces)
+		true, std::format("{} MOVE BACK {} SPACES.", getDesc(), spaces), true
 	});
 
 	ar2 = game.getBoard().cards[player.getLocation()]->resolve(player, game);

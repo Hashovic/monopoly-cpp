@@ -7,7 +7,7 @@ GoJail::GoJail(std::string name):
 
 std::vector<ActionResult> GoJail::resolve(Player& player, Game& game){
 	player.goToJail(game.getBoard());
-	return {
-		std::format("GO TO JAIL. DO NOT PASS GO. DO NOT COLLECT ${}", GO_MONEY)
-	};
+	return {{
+		true, std::format("GO TO JAIL. DO NOT PASS GO. DO NOT COLLECT ${}", GO_MONEY), true
+	}};
 }

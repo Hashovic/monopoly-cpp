@@ -8,7 +8,7 @@ CommunityCollect::CommunityCollect(std::string desc, int amount):
 
 std::vector<ActionResult> CommunityCollect::resolve(Player &player, Game &game){
 	player.addMoney(amount);
-	return {
-		std::format("{} COLLECT ${}.", getDesc(), amount)
-	};
+	return {{
+		true, std::format("{} COLLECT ${}.", getDesc(), amount), true
+	}};
 }

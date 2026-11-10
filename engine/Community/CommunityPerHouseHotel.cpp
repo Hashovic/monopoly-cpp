@@ -33,7 +33,7 @@ std::vector<ActionResult> CommunityPerHouseHotel::resolve(Player &player, Game &
 		player.removeMoney(cost);
 	}
 
-	return {
-		std::format("{} FOR EACH HOUSE PAY ${}, FOR EACH HOTEL PAY ${}\n", getDesc(), amountHouse, amountHotel)
-	};
+	return {{
+		true, std::format("{} FOR EACH HOUSE PAY ${}, FOR EACH HOTEL PAY ${}\n", getDesc(), amountHouse, amountHotel), true
+	}};
 }

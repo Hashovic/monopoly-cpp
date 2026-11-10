@@ -37,9 +37,9 @@ std::vector<ActionResult> CommunityMoveToRail::resolve(Player &player, Game &gam
 	playerLoc = player.getLocation();
 	player.setCommunityMulti();
 
-	std::vector<ActionResult> ar = {
-		std::format("{} ADVANCE TO THE NEAREST RAILROAD.\nIF UNOWNED YOU MAY BUY IT.\nIF OWNED PAY OWNER TWICE THE RENT THEY ARE OTHERWISE DUE.", getDesc())
-	};
+	std::vector<ActionResult> ar = {{
+		true, std::format("{} ADVANCE TO THE NEAREST RAILROAD.\nIF UNOWNED YOU MAY BUY IT.\nIF OWNED PAY OWNER TWICE THE RENT THEY ARE OTHERWISE DUE.", getDesc()), true
+	}};
 
 	if(playerLoc <= location) ar2 = board.move(location - playerLoc, player, game);
 	else ar2 = board.move(location + NUM_CARDS - playerLoc, player, game);

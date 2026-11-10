@@ -3,6 +3,7 @@
 #include "Cards/Card.h"
 #include <memory>
 #include <array>
+#include <random>
 #include <vector>
 #include "Constants.h"
 #include "Cards/Rentable/Property.h"
@@ -12,7 +13,7 @@
 
 class Board {
 public:
-	Board();
+	Board(std::mt19937& gen);
 
 	std::vector<ActionResult> move(int spaces, Player &player, Game& game);
 
@@ -43,5 +44,4 @@ private:
 	std::vector<Railroad*> railroads;
 	std::vector<Utility*> utilities;
 	std::vector<std::vector<Property*>> colorSetCombos;
-
 };

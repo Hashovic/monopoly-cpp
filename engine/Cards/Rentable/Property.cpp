@@ -95,6 +95,8 @@ std::vector<ActionResult> Property::resolve(Player& player, Game& game){
 		!isMortgaged
 	) return { player.giveMoneyTo(getRentAmount(game), *owner) };
 
-	return { getName() + " is available for purchase" };
+	return {{
+		true, getName() + " is available for purchase", true
+	}};
 }
 

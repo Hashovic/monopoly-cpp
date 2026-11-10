@@ -16,8 +16,8 @@ std::vector<ActionResult> CommunityToEach::resolve(Player &player, Game &game){
 		if(&player != opponent) player.giveMoneyTo(amount, *opponent);
 	}
 
-	return {
-		std::format("{} GIVE ${} TO EACH PLAYER", getDesc(), amount)
-	};
+	return {{
+		true, std::format("{} GIVE ${} TO EACH PLAYER", getDesc(), amount), true
+	}};
 }
 

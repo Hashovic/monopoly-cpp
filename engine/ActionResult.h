@@ -7,9 +7,11 @@ struct ActionResult {
 	ActionResult();
 	ActionResult(std::string message);
 	ActionResult(bool success, std::string message);
+	ActionResult(bool success, std::string message, bool playerIndependent);
 
 	bool success;
 	std::string message;
+	bool playerIndependent;
 };
 
 ActionResult operator+(const ActionResult& ar1, const ActionResult& ar2);

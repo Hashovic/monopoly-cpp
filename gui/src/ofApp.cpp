@@ -148,22 +148,24 @@ void ofApp::drawCenter(){
 
 void ofApp::drawBoard(){
 	int inc = 255/10;
+	int width = 4;
+	int height = 5;
 	ofColor color(0, 0, 128);
 	ofColor add(inc, inc, inc);
 	ofPushMatrix();
 	ofTranslate(pixBlockSize*start.x, pixBlockSize*start.y);
 	ofRotateDeg(-90);
-	ofTranslate(-pixBlockSize*5,0);
+	ofTranslate(-pixBlockSize*height,0);
 	for(int i = 0; i < 4; i++){
-		ofTranslate(pixBlockSize*5, 0);
+		ofTranslate(pixBlockSize*height, 0);
 		ofRotateDeg(90);
-		drawPlainCard(5, 5, color);
-		ofTranslate(pixBlockSize*5, 0);
+		drawPlainCard(height, height, color);
+		ofTranslate(pixBlockSize*height, 0);
 		for(int j = 0; j < 9; j++){
 			color += add;
-			if (j==4) drawPlainCard(3, 5, color);
-			else drawCard(3, 5, color);
-			ofTranslate(pixBlockSize*3, 0);
+			if (j==4) drawPlainCard(width, height, color);
+			else drawCard(width, height, color);
+			ofTranslate(pixBlockSize*width, 0);
 		}
 		color = ofColor(0, 0, 128);
 	}
@@ -197,16 +199,16 @@ void ofApp::mouseDragged(int x, int y, int button){
 
 //--------------------------------------------------------------
 void ofApp::mousePressed(int x, int y, int button){
+}
+
+//--------------------------------------------------------------
+void ofApp::mouseReleased(int x, int y, int button){
 	if(button == OF_MOUSE_BUTTON_1 && startButton.isClicked()) state = GameState::Game;
 	if(button == OF_MOUSE_BUTTON_1 && button1.isClicked()) centerColor.set(0,0,0);
 	if(button == OF_MOUSE_BUTTON_1 && button2.isClicked()) centerColor.set(0,0,255);
 	if(button == OF_MOUSE_BUTTON_1 && button3.isClicked()) centerColor.set(0,255,0);
 	if(button == OF_MOUSE_BUTTON_1 && button4.isClicked()) centerColor.set(0,255,255);
 	if(button == OF_MOUSE_BUTTON_1 && button5.isClicked()) centerColor.set(255,0,0);
-}
-
-//--------------------------------------------------------------
-void ofApp::mouseReleased(int x, int y, int button){
 }
 
 //--------------------------------------------------------------

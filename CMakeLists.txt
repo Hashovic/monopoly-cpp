@@ -43,6 +43,22 @@ target_include_directories(monopoly_engine
         ${CMAKE_CURRENT_SOURCE_DIR}/engine
 )
 
+add_library(monopoly_controllers STATIC
+	controllers/PlayerController.cpp
+	controllers/HumanCLIController.cpp
+	controllers/Heuristic.cpp
+)
+
+# Controllers depend on the engine and expose their own headers
+target_include_directories(monopoly_controllers
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/controllers
+)
+
+target_link_libraries(monopoly_controllers
+    PUBLIC monopoly_engine
+)
+
 add_executable(monopoly_cli
 	cli/main.cpp
 	cli/CLI.cpp
@@ -54,5 +70,19 @@ target_include_directories(monopoly_cli
 )
 
 target_link_libraries(monopoly_cli
-    PRIVATE monopoly_engine
+    PRIVATE monopoly_engine monopoly_controllers
 )
+
+# Headless runner: runner/GameRunner.cpp and runner/Match.cpp are currently
+# empty placeholders and there is no runner/main.cpp yet. Add a target like
+# this once a main exists (linking monopoly_engine + monopoly_controllers):
+#
+# add_executable(monopoly_runner
+#     runner/main.cpp
+#     runner/GameRunner.cpp
+#     runner/Match.cpp
+# )
+# target_include_directories(monopoly_runner PRIVATE
+#     ${CMAKE_CURRENT_SOURCE_DIR}/runner
+# )
+# target_link_libraries(monopoly_runner PRIVATE monopoly_engine monopoly_controllers)

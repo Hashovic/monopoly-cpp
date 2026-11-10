@@ -13,9 +13,9 @@ std::vector<ActionResult> CommunityMoveTo::resolve(Player &player, Game &game){
 
 	std::vector<ActionResult> ar2;
 
-	std::vector<ActionResult> ar = {
-		std::format("{} ADVANCE TO {}. IF YOU PASS GO, COLLECT ${}.", getDesc(), board.cards[location]->getName(), GO_MONEY)
-	};
+	std::vector<ActionResult> ar = {{
+		true, std::format("{} ADVANCE TO {}. IF YOU PASS GO, COLLECT ${}.", getDesc(), board.cards[location]->getName(), GO_MONEY), true
+	}};
 
 	if(playerLoc <= location) ar2 = board.move(location - playerLoc, player, game);
 	else ar2 = board.move(location + NUM_CARDS - playerLoc, player, game);

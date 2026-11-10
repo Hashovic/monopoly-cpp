@@ -43,9 +43,9 @@ std::vector<ActionResult> CommunityMoveToUtil::resolve(Player &player, Game &gam
 	game.setLatestDiceRoll(dice1 + dice2);
 	player.setCommunityMulti();
 
-	std::vector<ActionResult> ar = {
-		std::format("{} ADVANCE TO THE NEAREST UTILITY.\nIF UNOWNED YOU MAY BUY IT.\nIF OWNED, ROLL THE DICE AND PAY OWNER 10x WHAT IS THROWN.", getDesc())
-	};
+	std::vector<ActionResult> ar = {{
+		true, std::format("{} ADVANCE TO THE NEAREST UTILITY.\nIF UNOWNED YOU MAY BUY IT.\nIF OWNED, ROLL THE DICE AND PAY OWNER 10x WHAT IS THROWN.", getDesc()), true
+	}};
 
 	if(playerLoc <= location) ar2 = board.move(location - playerLoc, player, game);
 	else ar2 = board.move(location + NUM_CARDS - playerLoc, player, game);

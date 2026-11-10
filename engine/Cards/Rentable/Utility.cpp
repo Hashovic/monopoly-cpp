@@ -1,7 +1,6 @@
 #include "Utility.h"
 #include "../../Board.h"
 #include "../../Game.h"
-#include <format>
 
 Utility::Utility(
 	std::string name,
@@ -38,18 +37,16 @@ std::vector<ActionResult> Utility::resolve(Player& player, Game& game){
 	bool isMortgaged = getMortgageStatus();
 	ActionResult ar;
 
-	if(owner == nullptr) return { getName() + " is avaiable for purchase" };
+	if(owner == nullptr) return {{ true, getName() + " is avaiable for purchase", true }};
 
 	if(owner == &player || isMortgaged) {
-		player.resetCommunityMulti();
-		ar = { "owned by you" };
+		ar = { true, "owned by you", true };
 	}
 	else {
-		if(player.getCommunityMulti() == 2) player.giveMoneyTo(game.getLatestDiceRoll()*multiplier[multiplier.size()-1], *owner);
-		else player.giveMoneyTo(getRentAmount(game), *owner);
-
-		player.resetCommunityMulti();
-		ar = { std::format("owned by {}", owner->getName()) };
+		if(player.getCommunityMulti() == 2) ar = player.giveMoneyTo(game.getLatestDiceRoll()*multiplier.back(), *owner);
+		else ar = player.giveMoneyTo(getRentAmount(game), *owner);
 	}
+
+	player.resetCommunityMulti();
 	return { ar };
 }

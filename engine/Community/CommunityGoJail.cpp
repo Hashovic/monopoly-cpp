@@ -10,8 +10,8 @@ CommunityGoJail::CommunityGoJail(std::string desc):
 std::vector<ActionResult> CommunityGoJail::resolve(Player &player, Game &game){
 	player.goToJail(game.getBoard());
 
-	return {
-		std::format("{} GO DIRECTLY TO JAIL. DO NOT PASS GO. DO NOT COLLECT ${}.", getDesc(), GO_MONEY)
-	};
+	return {{
+		true, std::format("{} GO DIRECTLY TO JAIL. DO NOT PASS GO. DO NOT COLLECT ${}.", getDesc(), GO_MONEY), true
+	}};
 }
 

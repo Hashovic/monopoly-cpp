@@ -1,5 +1,4 @@
 #include "Railroad.h"
-#include <format>
 #include <string>
 #include <vector>
 #include "../../Game.h"
@@ -29,16 +28,11 @@ std::vector<ActionResult> Railroad::resolve(Player& player, Game& game){
 	bool isMortgaged = getMortgageStatus();
 	ActionResult ar;
 
-	if(owner == nullptr) return { getName() + " is available for purchase" };
+	if(owner == nullptr) return {{ true, getName() + " is available for purchase", true }};
 
-	if(owner == &player || isMortgaged){
-		player.resetCommunityMulti();
-		ar = {"owned by you"};
-	}
-	else {
-		player.giveMoneyTo(getRentAmount(game)*(player.getCommunityMulti()), *owner);
-		player.resetCommunityMulti();
-		ar = { std::format("owned by {}", owner->getName()) };
-	}
+	if(owner == &player || isMortgaged) ar = { true, "owned by " + player.getName(), true };
+	else ar = player.giveMoneyTo(getRentAmount(game)*(player.getCommunityMulti()), *owner);
+	player.resetCommunityMulti();
+
 	return { ar };
 }

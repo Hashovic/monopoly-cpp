@@ -12,6 +12,8 @@
 #include "Board.h"
 
 enum class ActionType {
+	None,
+	GiveUp,
 	RollDice,
 
 	BuyProp,
@@ -58,6 +60,9 @@ struct Auction {
 };
 
 struct Action {
+	Action();
+	Action(Player* player);
+
 	ActionType type;
 	Player* player;
 

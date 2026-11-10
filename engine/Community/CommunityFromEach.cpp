@@ -18,7 +18,7 @@ std::vector<ActionResult> CommunityFromEach::resolve(Player &player, Game &game)
 			otherPlayer->giveMoneyTo(amount, player);
 		}
 	}
-	return {
-		std::format("{} COLLECT ${} FROM EACH PLAYER.", getDesc(), amount)
-	};
+	return {{
+		true, std::format("{} COLLECT ${} FROM EACH PLAYER.", getDesc(), amount), true
+	}};
 }

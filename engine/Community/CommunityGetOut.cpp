@@ -9,8 +9,8 @@ CommunityGetOut::CommunityGetOut(std::string desc):
 std::vector<ActionResult> CommunityGetOut::resolve(Player &player, Game &game){
 	player.incGOJF();
 
-	return {
-		std::format("{} GET OUT OF JAIL FREE. SAVE THIS FOR LATER!.", getDesc())
-	};
+	return {{
+		true, std::format("{} GET OUT OF JAIL FREE. SAVE THIS FOR LATER!.", getDesc()), true
+	}};
 }
 

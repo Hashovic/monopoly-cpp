@@ -5,6 +5,9 @@
 #include <format>
 #include <vector>
 
+Action::Action(): player(nullptr), type(ActionType::None) {};
+Action::Action(Player* player): player(player), type(ActionType::None) {};
+
 Game::Game():
 	players {
 		Player("Player 01"),
@@ -14,6 +17,7 @@ Game::Game():
 	},
 	seed(std::random_device{}()),
 	gen(seed),
+	board(gen),
 	activePlayer(&players[0])
 {}
 
@@ -26,6 +30,7 @@ Game::Game(unsigned int seed):
 	},
 	seed(seed),
 	gen(seed),
+	board(gen),
 	activePlayer(&players[0])
 {}
 
@@ -310,14 +315,13 @@ std::vector<ActionType> Game::getLegalActions(Player* player){
 		legal.push_back(ActionType::RollDice);
 	}
 	else {
-		if(numRolledDoubles > 0) legal.push_back(ActionType::RollDice);
-		else legal.push_back(ActionType::EndTurn);
-
 		RentableCard* landedOn = dynamic_cast<RentableCard*>(board.cards[player->getLocation()].get());
 		if(landedOn != nullptr && landedOn->whoOwnsMe() == nullptr && !returnedToBank){
 			legal.push_back(ActionType::BuyProp);
 			legal.push_back(ActionType::Auction);
 		}
+		else if(numRolledDoubles > 0 && !player->isInJail()) legal.push_back(ActionType::RollDice);
+		else legal.push_back(ActionType::EndTurn);
 	}
 
 	return legal;
