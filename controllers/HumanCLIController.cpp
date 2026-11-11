@@ -4,12 +4,13 @@
 #include <map>
 #include <print>
 #include <string>
+#include <vector>
 
 HumanCLIController::HumanCLIController(Game& game): PlayerController(game) {}
 
 Action HumanCLIController::decide(Player *actor){
 	Action chosenAction(actor);
-	const std::vector<ActionType> legalActions = game.getLegalActions(actor);
+	const std::vector<Action> legalActions = game.getLegalActions(actor);
 
 	std::string choice;
 	bool inJail = actor->isInJail();
@@ -27,8 +28,8 @@ Action HumanCLIController::decide(Player *actor){
 	std::string prompt = "\nWhat action would you like to perform?\n";
 	prompt += "(B)alance & Assets, (G)ame state";
 
-	for(ActionType a: legalActions){
-		switch (a){
+	for(Action a: legalActions){
+		switch (a.type){
 			// ======== ONE OFF ACTIONS (non-standard prompt) ========
 			case ActionType::AcceptTrade:
 			case ActionType::RejectTrade: return acceptTrade(actor);
@@ -36,34 +37,34 @@ Action HumanCLIController::decide(Player *actor){
 			case ActionType::FixNegBalance: return getOutOfBankruptcy(actor, legalActions);
 
 			case ActionType::BuyProp:
-			case ActionType::Auction: return buyProp(actor);
+			case ActionType::Auction: return buyProp(actor, legalActions);
 
 			case ActionType::Bid:
 			case ActionType::Fold: return auctionTurn(actor);
 
 			// ======== STANDARD ACTIONS ========
 			case ActionType::BuildHouse:{
-				prompt += ", buil(D)";
+				if(!canBuild) prompt += ", buil(D)";
 				canBuild = true;
 				break;
 			}
 			case ActionType::SellHouse:{
-				prompt += ", (S)ell";
+				if(!canSell) prompt += ", (S)ell";
 				canSell = true;
 				break;
 			}
 			case ActionType::Mortgage:{
-				prompt += ", (M)ortgage";
+				if(!canMort) prompt += ", (M)ortgage";
 				canMort = true;
 				break;
 			}
 			case ActionType::Unmortgage:{
-				prompt += ", (U)nmortgage";
+				if(!canUnmort) prompt += ", (U)nmortgage";
 				canUnmort = true;
 				break;
 			}
 			case ActionType::ProposeTrade:{
-				prompt += ", (T)rade";
+				if(!canProp) prompt += ", (T)rade";
 				canProp = true;
 				break;
 			}
@@ -109,47 +110,19 @@ Action HumanCLIController::decide(Player *actor){
 	else if(choice == "b" || choice == "B") displayAssets(*actor);
 	else if(choice == "g" || choice == "G") display();
 	else if(canBuild && (choice == "d" || choice == "D")){
-		Property* prop = buildHouse(actor);
-		if(prop != nullptr){
-			chosenAction.type = ActionType::BuildHouse;
-			chosenAction.target = prop;
-		}
+		chosenAction = buildHouse(actor, legalActions);
 	}
 	else if(canSell && (choice == "s" || choice == "S")){
-		Property* prop = sellHouse(actor);
-		if(prop != nullptr){
-			chosenAction.type = ActionType::SellHouse;
-			chosenAction.target = prop;
-		}
+		chosenAction = sellHouse(actor, legalActions);
 	}
 	else if(canMort && (choice == "m" || choice == "M")){
-		RentableCard* card = mortgage(actor);
-		if(card != nullptr){
-			chosenAction.type = ActionType::Mortgage;
-			chosenAction.target = card;
-		}
+		chosenAction = mortgage(actor, legalActions);
 	}
 	else if(canUnmort && (choice == "u" || choice == "U")){
-		RentableCard* card = unmortgage(actor);
-		if(card != nullptr){
-			chosenAction.type = ActionType::Unmortgage;
-			chosenAction.target = card;
-		}
+		chosenAction = unmortgage(actor, legalActions);
 	}
 	else if(canProp && (choice == "t" || choice == "T")){
-		auto offer = proposeTrade(actor);
-		if(
-			offer && (
-			offer->give.size() ||
-			offer->receive.size() ||
-			offer->cash ||
-			offer->gojf
-			)
-		)
-		{
-			chosenAction.type = ActionType::ProposeTrade;
-			chosenAction.target = *offer;
-		}
+		chosenAction = proposeTrade(actor, legalActions);
 	}
 	else if(canPay && (choice == "p" || choice == "P")){
 		chosenAction.type = ActionType::PayJailFine;
@@ -213,7 +186,7 @@ Action HumanCLIController::acceptTrade(Player* player){
 	return chosenAction;
 }
 
-Action HumanCLIController::getOutOfBankruptcy(Player* player, const std::vector<ActionType> legalActions){
+Action HumanCLIController::getOutOfBankruptcy(Player* player, const std::vector<Action> legalActions){
 	std::string prompt = "";
 	int count = 0;
 	int mortNum = -1;
@@ -223,8 +196,8 @@ Action HumanCLIController::getOutOfBankruptcy(Player* player, const std::vector<
 	std::cout << "\nYou have a debt!\n";
 	prompt = std::format("What would you like to do (balance: {}, liquid: {})\n(0) -> GIVE UP", player->getBalance(), player->getLiquid(game.getBoard()));
 
-	for(ActionType legal: legalActions){
-		switch(legal){
+	for(Action legal: legalActions){
+		switch(legal.type){
 			case ActionType::SellHouse:
 				prompt += std::format("\n({}) -> Sell House", ++count);
 				sellNum = count;
@@ -252,191 +225,207 @@ Action HumanCLIController::getOutOfBankruptcy(Player* player, const std::vector<
 
 
 	if(choice == 0) chosenAction.type = ActionType::GiveUp;
-	else if(choice == mortNum){
-		RentableCard* card = mortgage(player);
-		if(card != nullptr){
-			chosenAction.type = ActionType::Mortgage;
-			chosenAction.target = card;
-		}
-	}
-	else if(choice == sellNum){
-		Property* prop = sellHouse(player);
-		if(prop != nullptr){
-			chosenAction.type = ActionType::SellHouse;
-			chosenAction.target = prop;
-		}
-	}
+	else if(choice == mortNum) chosenAction = mortgage(player, legalActions);
+	else if(choice == sellNum) chosenAction = sellHouse(player, legalActions);
 
 	std::cin.ignore(10000, '\n');
 	std::cout << "\n";
 	return chosenAction;
 }
 
-Property* HumanCLIController::buildHouse(Player* curPlayer){
-	bool completed = false;
-	Board& board = game.getBoard();
+Action HumanCLIController::buildHouse(Player* curPlayer, std::vector<Action> legal){
+	std::vector<Action> build;
+	for(Action a: legal){
+		if(a.type == ActionType::BuildHouse){
+			build.push_back(a);
+		}
+	}
 
 	std::cout << "\n";
-	std::vector<Property*> buildable = board.getPersonalBuildable(curPlayer);
 
-	if(buildable.empty()){
+	if(build.empty()){
 		std::cout << "You don't have any buildable properties...\n";
-		completed = true;
+		return {};
 	}
 
-	if(!completed){
-		int choice;
-		std::cout << "\nBuild Choices:";
-		std::cout <<  "\n( 0 ) -> Exit";
-		for(int i = 0; i < buildable.size(); i++){
-			std::print("\n( {} ) -> {} = {} houses (-{})", i+1,
-				buildable[i]->getName(),
-				buildable[i]->getNumHouses(),
-				buildable[i]->getPricePerHouse()
-			);
+	int choice;
+	std::cout << "\nBuild Choices: (bal = " << curPlayer->getBalance() << ")";
+	std::cout <<  "\n( 0 ) -> Exit";
+
+	for(int i = 0; i < build.size(); i++){
+		Property* prop = std::get<Property*>(build[i].target);
+		std::print("\n( {} ) -> {} = {} houses (-{})", i+1,
+			prop->getName(),
+			prop->getNumHouses(),
+			prop->getPricePerHouse()
+		);
+	}
+
+	do {
+		std::cout << "\nChoose Number > ";
+
+		if(!(std::cin >> choice)){
+			std::cin.clear();
+			std::cin.ignore(10000, '\n');
+			choice = -1;
 		}
-		do {
-			std::cout << "\nChoose Number > ";
 
-			if(!(std::cin >> choice)){
-				std::cin.clear();
-				std::cin.ignore(10000, '\n');
-				choice = -1;
-			}
+	} while (choice < 0 || choice > build.size());
 
-		} while (choice < 0 || choice > buildable.size());
+	std::cin.ignore(10000, '\n');
+	if(choice != 0) return build[choice-1];
 
-		std::cin.ignore(10000, '\n');
-		if(choice != 0) return buildable[choice-1];
-	}
-	return nullptr;
+	return {};
 }
 
-Property* HumanCLIController::sellHouse(Player* curPlayer){
-	bool completed = false;
-	Board& board = game.getBoard();
+Action HumanCLIController::sellHouse(Player* curPlayer, std::vector<Action> legal){
+	std::vector<Action> sell;
+	for(Action a: legal){
+		if(a.type == ActionType::SellHouse){
+			sell.push_back(a);
+		}
+	}
 
 	std::cout << "\n";
-	std::vector<Property*> sellable = board.getPersonalSellable(curPlayer);
 
-	if(sellable.empty()){
+	if(sell.empty()){
 		std::cout << "You don't have any sellable properties...\n";
-		completed = true;
+		return {};
 	}
 
-	if(!completed){
-		int choice;
-		std::cout << "\nSell Choices:";
-		std::cout <<  "\n( 0 ) -> Exit";
-		for(int i = 0; i < sellable.size(); i++){
-			std::print("\n( {} ) -> {} = {} houses (+{})", i+1,
-				sellable[i]->getName(),
-				sellable[i]->getNumHouses(),
-				sellable[i]->getPricePerHouse()
-			);
+	int choice;
+	std::cout << "\nSell Choices: (bal = " << curPlayer->getBalance() << ")";
+	std::cout <<  "\n( 0 ) -> Exit";
+
+	for(int i = 0; i < sell.size(); i++){
+		Property* prop = std::get<Property*>(sell[i].target);
+		std::print("\n( {} ) -> {} = {} houses (+{})", i+1,
+			prop->getName(),
+			prop->getNumHouses(),
+			prop->getPricePerHouse()/2
+		);
+	}
+
+	do {
+		std::cout << "\nChoose Number > ";
+
+		if(!(std::cin >> choice)){
+			std::cin.clear();
+			std::cin.ignore(10000, '\n');
+			choice = -1;
 		}
 
-		do {
-			std::cout << "\nChoose Number > ";
+	} while (choice < 0 || choice > sell.size());
 
-			if(!(std::cin >> choice)){
-				std::cin.clear();
-				std::cin.ignore(10000, '\n');
-				choice = -1;
-			}
+	std::cin.ignore(10000, '\n');
+	if(choice != 0) return sell[choice-1];
 
-		} while (choice < 0 || choice > sellable.size());
-
-		std::cin.ignore(10000, '\n');
-		if(choice != 0) return sellable[choice-1];
-	}
-	return nullptr;
+	return {};
 }
 
-RentableCard* HumanCLIController::mortgage(Player* curPlayer){
-	bool completed = false;
-	Board& board = game.getBoard();
+Action HumanCLIController::mortgage(Player* curPlayer, std::vector<Action> legal){
+	std::vector<Action> mortgage;
+	for(Action a: legal){
+		if(a.type == ActionType::Mortgage){
+			mortgage.push_back(a);
+		}
+	}
 
 	std::cout << "\n";
-	std::vector<RentableCard*> mortgageable = board.getPersonalMortgageable(curPlayer);
 
-	if(mortgageable.empty()){
+	if(mortgage.empty()){
 		std::cout << "You don't have any mortgageable properties...\n";
-		completed = true;
+		return {};
 	}
 
-	if(!completed){
-		int choice;
-		std::cout << "\nMortgage Choices: (bal = " << curPlayer->getBalance() << ")";
-		std::cout <<  "\n( 0 ) -> Exit";
-		for(int i = 0; i < mortgageable.size(); i++){
-			std::print("\n( {} ) -> {} (+{})",
-				i+1, mortgageable[i]->getName(),
-				mortgageable[i]->getMortgageValue()
-			);
+	int choice;
+	std::cout << "\nMortgage Choices: (bal = " << curPlayer->getBalance() << ")";;
+	std::cout <<  "\n( 0 ) -> Exit";
+
+	for(int i = 0; i < mortgage.size(); i++){
+		RentableCard* card = std::get<RentableCard*>(mortgage[i].target);
+		std::print("\n( {} ) -> {} (+{})",
+			i+1,
+			card->getName(),
+			card->getMortgageValue()
+		);
+	}
+
+	do {
+		std::cout << "\nChoose Number > ";
+
+		if(!(std::cin >> choice)){
+			std::cin.clear();
+			std::cin.ignore(10000, '\n');
+			choice = -1;
 		}
-		do {
-			std::cout << "\nChoose Number > ";
 
-			if(!(std::cin >> choice)){
-				std::cin.clear();
-				std::cin.ignore(10000, '\n');
-				choice = -1;
-			}
+	} while (choice < 0 || choice > mortgage.size());
 
-		} while (choice < 0 || choice > mortgageable.size());
+	std::cin.ignore(10000, '\n');
+	if(choice != 0) return mortgage[choice-1];
 
-		std::cin.ignore(10000, '\n');
-		if(choice != 0) return mortgageable[choice-1];
-	}
-	return nullptr;
+	return {};
 }
 
-RentableCard* HumanCLIController::unmortgage(Player* curPlayer){
-	bool completed = false;
-	Board& board = game.getBoard();
+Action HumanCLIController::unmortgage(Player* curPlayer, std::vector<Action> legal){
+	std::vector<Action> unmortgage;
+	for(Action a: legal){
+		if(a.type == ActionType::Unmortgage){
+			unmortgage.push_back(a);
+		}
+	}
 
 	std::cout << "\n";
-	std::vector<RentableCard*> unmortgageable = board.getPersonalUnmortgageable(curPlayer);
 
-	if(unmortgageable.empty()){
+	if(unmortgage.empty()){
 		std::cout << "You don't have any unmortgageable properties...\n";
-		completed = true;
+		return {};
 	}
 
-	if(!completed){
-		int choice;
-		std::cout << "\nUnmortgage Choices: (bal = " << curPlayer->getBalance() << ")";
-		std::cout <<  "\n( 0 ) -> Exit";
-		for(int i = 0; i < unmortgageable.size(); i++){
-			std::print("\n( {} ) -> {} (-{})",
-				i+1, unmortgageable[i]->getName(),
-				unmortgageable[i]->getMortgageValue()
-			);
+	int choice;
+	std::cout << "\nUnmortgage Choices: (bal = " << curPlayer->getBalance() << ")";
+	std::cout <<  "\n( 0 ) -> Exit";
+
+	for(int i = 0; i < unmortgage.size(); i++){
+		RentableCard* card = std::get<RentableCard*>(unmortgage[i].target);
+		std::print("\n( {} ) -> {} (-{})",
+			i+1,
+			card->getName(),
+			card->getUnmortgageValue()
+		);
+	}
+
+	do {
+		std::cout << "\nChoose Number > ";
+
+		if(!(std::cin >> choice)){
+			std::cin.clear();
+			std::cin.ignore(10000, '\n');
+			choice = -1;
 		}
 
-		do {
-			std::cout << "\nChoose Number > ";
+	} while (choice < 0 || choice > unmortgage.size());
 
-			if(!(std::cin >> choice)){
-				std::cin.clear();
-				std::cin.ignore(10000, '\n');
-				choice = -1;
-			}
+	std::cin.ignore(10000, '\n');
+	if(choice != 0) return unmortgage[choice-1];
 
-		} while (choice < 0 || choice > unmortgageable.size());
-
-		std::cin.ignore(10000, '\n');
-		if(choice != 0) return unmortgageable[choice-1];
-	}
-	return nullptr;
+	return {};
 }
 
 
-Action HumanCLIController::buyProp(Player* player){
+Action HumanCLIController::buyProp(Player* player, std::vector<Action> legalActions){
 	PropSelection selection;
 	Action chosenAction(player);
-	RentableCard* landedOn = dynamic_cast<RentableCard*>(game.getBoard().cards[player->getLocation()].get());
+	RentableCard* landedOn = nullptr;
+
+	for(Action a: legalActions){
+		if(a.type == ActionType::BuyProp){
+			landedOn = std::get<RentableCard*>(a.target);
+			break;
+		}
+	}
+
 	bool done = false;
 	bool accepted = false;
 
@@ -470,27 +459,33 @@ Action HumanCLIController::buyProp(Player* player){
 	return chosenAction;
 }
 
-std::optional<TradeOffer> HumanCLIController::proposeTrade(Player* proposer){
-	Board& board = game.getBoard();
-	std::vector<Player*> players;
+Action HumanCLIController::proposeTrade(Player* proposer, std::vector<Action> legal){
 	TradeOffer offer;
+	Action chosenAction;
+	// std::vector<Action> possibleTrades;
+	std::vector<TradePossibility> possibilities;
+	TradePossibility proposerTrades;
 
-	for(int i = 0; i < game.getPlayers().size(); i++){
-		Player* player = &game.getPlayers()[i];
-		if(player != proposer){
-			players.push_back(player);
+	for(Action a: legal){
+		if(a.type == ActionType::ProposeTrade){
+			TradePossibility poss = std::get<TradePossibility>(a.target);
+			if(poss.player == proposer) proposerTrades = poss;
+			else possibilities.push_back(poss);
 		}
 	}
 
-	Player* tradeWith;
+	if(possibilities.empty()) return {};
+
+	TradePossibility tradeWith;
 
 	// ============ CHOOSE WHO TO TRADE WITH ============
 
 	std::cout << "Who would you like to trade with?\n";
 
 	std::cout << "(0) -> cancel\n";
-	for(int i = 0; i < players.size(); i++){
-		std::cout << "(" << i+1 << ") -> " << players[i]->getName() << "\n";
+	for(int i = 0; i < possibilities.size(); i++){
+		Player* player = possibilities[i].player;
+		std::cout << "(" << i+1 << ") -> " << player->getName() << "\n";
 	}
 
 	int choice = -1;
@@ -503,20 +498,20 @@ std::optional<TradeOffer> HumanCLIController::proposeTrade(Player* proposer){
 			choice = -1;
 		}
 
-	} while (choice < 0 || choice > players.size());
+	} while (choice < 0 || choice > possibilities.size());
 
 	std::cout << "\n";
 
-	if(choice != 0) tradeWith = players[choice-1];
+	if(choice != 0) tradeWith = possibilities[choice-1];
 	else {
 		std::cout << "Trade Cancelled\n";
 		std::cin.ignore(10000, '\n');
-		return std::nullopt;
+		return {};
 	}
 
 	std::cin.ignore(10000, '\n');
 
-	std::vector<RentableCard*> personalProps = board.getPersonalTradeable(proposer);
+	std::vector<RentableCard*> personalProps = proposerTrades.giveable;
 	std::vector<RentableCard*> personalTrades;
 
 	// ============ CHOOSE WHAT TO OFFER ============
@@ -574,7 +569,7 @@ std::optional<TradeOffer> HumanCLIController::proposeTrade(Player* proposer){
 
 	// ============ CHOOSE WHAT TO RECEIVE ============
 
-	std::vector<RentableCard*> otherProps = board.getPersonalTradeable(tradeWith);
+	std::vector<RentableCard*> otherProps = tradeWith.giveable;
 	std::vector<RentableCard*> otherTrades;
 
 	done = false;
@@ -631,8 +626,8 @@ std::optional<TradeOffer> HumanCLIController::proposeTrade(Player* proposer){
 	// ============ GOJF Amount ============
 
 	int numGOJF = 0;
-	int proposerGOJF = proposer->getGOJF();
-	int otherGOJF = tradeWith->getGOJF();
+	int proposerGOJF = proposerTrades.gojfGiveable;
+	int otherGOJF = tradeWith.gojfGiveable;
 	if(otherGOJF > 0 || proposerGOJF > 0){
 		std::cout << "Amount of GOJF cards? (-ve for giving; +ve for receiving)\n"
 			<< "(you own: "<< proposerGOJF <<")\n"
@@ -654,16 +649,16 @@ std::optional<TradeOffer> HumanCLIController::proposeTrade(Player* proposer){
 		std::cout << "\n";
 		std::cin.ignore(10000, '\n');
 	}
-
-	// ============== Cash Amount ============
-
+	
+	// // ============== Cash Amount ============
+	
 	int cash = 0;
-	int myBalance = proposer->getBalance();
-	int otherBalance = tradeWith->getBalance();
+	int myBalance = proposerTrades.cashGiveable;
+	int otherBalance = tradeWith.cashGiveable;
 
 	std::cout << "Amount of money (negative for giving; positive for receiving):\n";
 	std::cout << "You have: " << myBalance << "\n";
-	std::cout << tradeWith->getName() << " has: " << otherBalance << "\n";
+	std::cout << tradeWith.player->getName() << " has: " << otherBalance << "\n";
 
 	do {
 		std::cout << "\n > ";
@@ -725,12 +720,12 @@ std::optional<TradeOffer> HumanCLIController::proposeTrade(Player* proposer){
 		offer.give = personalTrades;
 		offer.receive = otherTrades;
 		offer.proposer = proposer;
-		offer.recepient = tradeWith;
-		return offer;
+		offer.recepient = tradeWith.player;
+		return { proposer, ActionType::ProposeTrade, offer };
 	}
-	
+
 	std::cout << "\nTrade Cancelled.\n";
-	return std::nullopt;
+	return {};
 }
 
 int HumanCLIController::bid(Player* player, Auction* auction){

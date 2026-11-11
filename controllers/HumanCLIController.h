@@ -15,13 +15,13 @@ public:
 private:
 	// ======== Helpers ========
 	Action acceptTrade(Player* player);
-	Action getOutOfBankruptcy(Player* player, const std::vector<ActionType> legalActions);
-	RentableCard* mortgage(Player* player);
-	RentableCard* unmortgage(Player* player);
-	Property* buildHouse(Player* player);
-	Property* sellHouse(Player* player);
-	Action buyProp(Player* player);
-	std::optional<TradeOffer> proposeTrade(Player* proposer);
+	Action getOutOfBankruptcy(Player* player, std::vector<Action> legal);
+	Action mortgage(Player* player, std::vector<Action> legal);
+	Action unmortgage(Player* player, std::vector<Action> legal);
+	Action buildHouse(Player* player, std::vector<Action> legal);
+	Action sellHouse(Player* player, std::vector<Action> legal);
+	Action buyProp(Player* player, std::vector<Action> legal);
+	Action proposeTrade(Player* proposer, std::vector<Action> legal);
 	int bid(Player* player, Auction* auction);
 	Action auctionTurn(Player* player);
 

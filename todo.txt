@@ -1,27 +1,18 @@
 -> Make runner
-	1. First, keep playTurn but replace each inline prompt+target selection with a call to a controller's decide.
+	[] 1. First, keep playTurn but replace each inline prompt+target selection with a call to a controller's decide.
 	The human controller wraps the existing prompt code; a heuristic controller returns a bound action. You now have bots playing, still inside the old loop.
 
-	2. Second, add the canonical enumerator and have both the prompt and the bots consume it. Now the bot and CLI can't disagree about targets.
+	[ ] 2. Second, add the canonical enumerator and have both the prompt and the bots consume it. Now the bot and CLI can't disagree about targets.
 
-	3. Third, move the loop itself (and the auction/bankruptcy/trade sub-loops) into GameRunner.
+	[ ] 3. Third, move the loop itself (and the auction/bankruptcy/trade sub-loops) into GameRunner.
 	playTurn disappears; main calls runner.run(). Now headless self-play and the neural net's training loop are possible with no further restructuring.
 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-
-
--> start work on heuristic bot
-	> All the bot needs to do is:
-		> Always roll if it can
-		> Always buys if it can
-		> Always rejects trades
-		> Never builds houses
-		> Only mortgages if in debt
-
 -> FOR WINNING AN AUCTION, I CAN SET WINNER TO BE THE AUX PLAYER AND THEN WHENEVER A NEW TURN COMES, THEY WILL ONLY HAVE THE LEGAL ACTION TO "RECEIVE PROP"
 
 -> Make sure peoples can't pay more than they own in auctions (need to allow mortgaging and selling in those situations)
+	> Allow aux players to do this as well!!
 
 -> Figure out how you want to handle someone's money going below 0
 	> Maybe create "auxiliary active player" who is active only in case of bankruptcy (maybe even bidding)

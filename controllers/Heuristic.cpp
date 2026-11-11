@@ -1,27 +1,23 @@
 #include "Heuristic.h"
 #include "Game.h"
-#include <iostream>
 
 Heuristic::Heuristic(Game& game): PlayerController(game) {}
 
 Action Heuristic::decide(Player *actor){
 	Action chosenAction(actor);
-	const std::vector<ActionType> legalActions = game.getLegalActions(actor);
+	const std::vector<Action> legalActions = game.getLegalActions(actor);
 
-	for(ActionType a: legalActions){
-		switch (a){
+	for(Action a: legalActions){
+		switch (a.type){
 			case ActionType::AcceptTrade:
 			case ActionType::RejectTrade:
-				chosenAction.type = ActionType::RejectTrade;
+				chosenAction.type = ActionType::AcceptTrade;
 				return chosenAction;
 
 			case ActionType::FixNegBalance: {
-				for(ActionType legal: legalActions){
-					if(legal == ActionType::Mortgage){
-						std::vector<RentableCard*> mortgageable = game.getBoard().getPersonalMortgageable(actor);
-						chosenAction.type = ActionType::Mortgage;
-						chosenAction.target = mortgageable[0];
-						return chosenAction;
+				for(Action legal: legalActions){
+					if(legal.type == ActionType::Mortgage){
+						return legal;
 					}
 				}
 				chosenAction.type = ActionType::GiveUp;
@@ -30,7 +26,7 @@ Action Heuristic::decide(Player *actor){
 
 			case ActionType::BuyProp:
 			case ActionType::Auction: {
-				RentableCard* landedOn = dynamic_cast<RentableCard*>(game.getBoard().cards[actor->getLocation()].get());
+				RentableCard* landedOn = std::get<RentableCard*>(a.target);
 				if(landedOn != nullptr){
 					chosenAction.target = landedOn;
 					if(actor->getBalance() > landedOn->getPrice()) chosenAction.type = ActionType::BuyProp;

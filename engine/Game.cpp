@@ -7,6 +7,17 @@
 
 Action::Action(): player(nullptr), type(ActionType::None) {};
 Action::Action(Player* player): player(player), type(ActionType::None) {};
+Action::Action(Player* player, ActionType type): player(player), type(type) {};
+Action::Action(Player* player, ActionType type, std::variant<Property*,RentableCard*, Player*, TradeOffer, int, TradePossibility> target):
+	player(player),
+	type(type),
+	target(target)
+{};
+
+TradePossibility::TradePossibility(): player(nullptr), giveable({}), cashGiveable(0), gojfGiveable(0){}
+TradePossibility::TradePossibility(Player* player, std::vector<RentableCard*> cards, int cash, int gojf)
+	:player(player), giveable(cards), cashGiveable(cash), gojfGiveable(gojf)
+{}
 
 Game::Game():
 	players {
@@ -70,18 +81,20 @@ PlayerActionResult Game::step(const Action& action){
 		case ActionType::ProposeTrade:
 			activeTrade = std::get<TradeOffer>(action.target);
 			playerAR.ar.push_back({"proposed trade"});
+			auxPlayer = activeTrade->recepient;
 			break;
 		case ActionType::AcceptTrade: {
-			if(activeTrade){
-				curPlayer.acceptTrade(activeTrade.value(), board);
-			}
+			if(activeTrade) curPlayer.acceptTrade(activeTrade.value(), board);
 			activeTrade = std::nullopt;
+			auxPlayer = nullptr;
 
 			playerAR.ar.push_back({"accepted trade"});
 			break;
 		}
 		case ActionType::RejectTrade:
 			activeTrade = std::nullopt;
+			auxPlayer = nullptr;
+			playerAR.ar.push_back({"rejected trade"});
 			break;
 
 		case ActionType::BuyProp: {
@@ -115,6 +128,19 @@ PlayerActionResult Game::step(const Action& action){
 					playerAR.ar.push_back({
 						std::format("bid ${}", amount)
 					});
+					std::vector<Player*>& bidders = activeAuction->biddingPlayers;
+					if(bidders.size() == 1 && activeAuction->highestBid != MIN_BID_AMOUNT){
+						RentableCard* card = activeAuction->card;
+						if(card != nullptr) playerAR.ar.back() += {
+							bidders[0]->getName() + " " + card->purchase(
+								bidders[0],
+								board,
+								activeAuction->highestBid
+							).message
+						};
+						activeAuction = nullptr;
+						auxPlayer = nullptr;
+					}
 				}
 			}
 			break;
@@ -127,8 +153,8 @@ PlayerActionResult Game::step(const Action& action){
 						auxPlayer = getNextBidder();
 						bidders.erase(bidders.begin()+i);
 						playerAR.ar.push_back({"folded"});
+						RentableCard* card = activeAuction->card;
 						if(bidders.size() == 1 && activeAuction->highestBid != MIN_BID_AMOUNT){
-							RentableCard* card = activeAuction->card;
 							if(card != nullptr) playerAR.ar.back() += {bidders[0]->getName() + " " + card->purchase(bidders[0], board, activeAuction->highestBid).message};
 							activeAuction = nullptr;
 							auxPlayer = nullptr;
@@ -137,7 +163,7 @@ PlayerActionResult Game::step(const Action& action){
 							activeAuction = nullptr;
 							auxPlayer = nullptr;
 							returnedToBank = true;
-							// should put something here but it's not a player action
+							playerAR.ar.push_back({true, card->getName() + " returned to bank", true});
 						}
 						break;
 					}
@@ -275,56 +301,96 @@ std::vector<ActionResult> Game::rollDice(Player& player){
 	return res;
 }
 
-std::vector<ActionType> Game::getLegalActions(Player* player){
-	std::vector<ActionType> legal;
+std::vector<Action> Game::getLegalActions(Player* player){
+	std::vector<Action> legal;
+	std::vector<Property*> sellable = board.getPersonalSellable(player);
+	std::vector<Property*> buildable = board.getPersonalSellable(player);
+	std::vector<RentableCard*> mortgageable = board.getPersonalMortgageable(player);
+	std::vector<RentableCard*> unmortgageable = board.getPersonalUnmortgageable(player);
+	std::vector<TradePossibility> possibleTrades = getTradePossibilities(player);
+
 	// If the non-active player is given a turn, it should only be the case
 	// that they are able to accept or reject a trade, nothing else
 	if(activeTrade && player != activePlayer){
-		legal.push_back(ActionType::AcceptTrade);
-		legal.push_back(ActionType::RejectTrade);
+		legal.push_back({player, ActionType::AcceptTrade});
+		legal.push_back({player, ActionType::RejectTrade});
 		return legal;
 	}
 
 	if(player->getBalance() < 0){
-		legal.push_back(ActionType::FixNegBalance);
-		if(board.getPersonalSellable(player).size() > 0) legal.push_back(ActionType::SellHouse);
-		if(board.getPersonalMortgageable(player).size() > 0) legal.push_back(ActionType::Mortgage);
+		legal.push_back({player, ActionType::FixNegBalance});
+		if(sellable.size() > 0){
+			for(Property* prop: sellable){
+				legal.push_back({ player, ActionType::SellHouse, prop });
+			}
+		}
+
+		if(mortgageable.size() > 0){
+			for(RentableCard* card: mortgageable){
+				legal.push_back({ player, ActionType::Mortgage, card });
+			}
+		}
 		return legal;
 	}
 
-	if(board.getPersonalBuildable(player).size() > 0) legal.push_back(ActionType::BuildHouse);
-	if(board.getPersonalSellable(player).size() > 0) legal.push_back(ActionType::SellHouse);
-	if(board.getPersonalMortgageable(player).size() > 0) legal.push_back(ActionType::Mortgage);
-	if(board.getPersonalUnmortgageable(player).size() > 0) legal.push_back(ActionType::Unmortgage);
+	if(buildable.size() > 0) {
+		for(Property* prop: buildable) legal.push_back({ player, ActionType::BuildHouse, prop });
+	}
+	if(sellable.size() > 0){
+		for(Property* prop: sellable) legal.push_back({ player, ActionType::SellHouse, prop });
+	}
+	if(mortgageable.size() > 0){
+		for(RentableCard* card: mortgageable) legal.push_back({ player, ActionType::Mortgage, card });
+	}
+	if(unmortgageable.size() > 0){
+		for(RentableCard* card: unmortgageable) legal.push_back({ player, ActionType::Unmortgage, card });
+	}
 
-	if(!activeTrade) legal.push_back(ActionType::ProposeTrade);
+	if(!activeTrade){
+		for(TradePossibility possible: possibleTrades)legal.push_back({ player, ActionType::ProposeTrade, possible });
+	}
 
 	if(activeAuction){
 		for(Player* p: activeAuction->biddingPlayers){
 			if(p == player){
-				legal.push_back(ActionType::Bid);
-				legal.push_back(ActionType::Fold);
+				legal.push_back({ player, ActionType::Bid });
+				legal.push_back({ player, ActionType::Fold });
 			}
 		}
 	}
 	if(!rolled){
 		if(player->isInJail()){
-			if(player->getBalance() > JAIL_LEAVE_FEE) legal.push_back(ActionType::PayJailFine);
-			if(player->getGOJF() > 0) legal.push_back(ActionType::UseGOJF);
+			if(player->getBalance() > JAIL_LEAVE_FEE) legal.push_back({ player, ActionType::PayJailFine});
+			if(player->getGOJF() > 0) legal.push_back({ player, ActionType::UseGOJF });
 		}
-		legal.push_back(ActionType::RollDice);
+		legal.push_back({ player, ActionType::RollDice });
 	}
 	else {
 		RentableCard* landedOn = dynamic_cast<RentableCard*>(board.cards[player->getLocation()].get());
 		if(landedOn != nullptr && landedOn->whoOwnsMe() == nullptr && !returnedToBank){
-			legal.push_back(ActionType::BuyProp);
-			legal.push_back(ActionType::Auction);
+			legal.push_back({ player, ActionType::BuyProp, landedOn });
+			legal.push_back({ player, ActionType::Auction, landedOn });
 		}
-		else if(numRolledDoubles > 0 && !player->isInJail()) legal.push_back(ActionType::RollDice);
-		else legal.push_back(ActionType::EndTurn);
+		else if(numRolledDoubles > 0 && !player->isInJail()) legal.push_back({ player, ActionType::RollDice });
+		else legal.push_back({ player, ActionType::EndTurn });
 	}
 
 	return legal;
+}
+
+std::vector<TradePossibility> Game::getTradePossibilities(Player* proposer){
+	std::vector<TradePossibility> possibilities;
+
+	for(Player& player: players){
+		possibilities.push_back({
+			&player,
+			board.getPersonalTradeable(&player),
+			player.getBalance(),
+			player.getGOJF()
+		});
+	}
+
+	return possibilities;
 }
 
 Player* Game::getNextBidder(){

@@ -17,8 +17,10 @@ void CLI::update(){
 	}
 	else curPlayer = game.getActivePlayer();
 
-	std::cout << "\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n";
-	std::cout << curPlayer->getName() << ": ($" << curPlayer->getBalance() << ")\n";
+	if(startOfTurn) {
+		std::cout << "\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n";
+		std::cout << curPlayer->getName() << ": ($" << curPlayer->getBalance() << ")\n";
+	}
 
 	playTurn(curPlayer);
 }
@@ -33,11 +35,14 @@ void CLI::playTurn(Player* player){
 	int count = 0;
 	
 	do {
-		if(player->getName() != "Player 02") chosenAction = human.decide(player);
+		if(player->getName() == "Player 01") chosenAction = human.decide(player);
 		else chosenAction = heuristic.decide(player);
 	} while (chosenAction.type == ActionType::None);
 
-	outputPlayerAR(game.step(chosenAction), true);
+
+	outputPlayerAR(game.step(chosenAction), startOfTurn);
+	startOfTurn = false;
+	if(chosenAction.type == ActionType::EndTurn) startOfTurn = true;
 }
 
 void CLI::outputPlayerAR(PlayerActionResult pAR, bool startOfTurn){
@@ -47,8 +52,10 @@ void CLI::outputPlayerAR(PlayerActionResult pAR, bool startOfTurn){
 	std::string name = player->getName();
 	if(startOfTurn) std::print("{}'s turn\n", name);
 	for(ActionResult ar: actionResults){
-		if(ar.playerIndependent) std::cout << ar.message << "\n";
-		else std::print("{} {}\n", name, ar.message);
+		if(!ar.message.empty()){
+			if(ar.playerIndependent) std::cout << ar.message << "\n";
+			else std::print("{} {}\n", name, ar.message);
+		}
 	}
 }
 

@@ -50,6 +50,15 @@ struct TradeOffer {
 	int gojf; // -ve -> giving; +ve -> receiving
 };
 
+struct TradePossibility {
+	TradePossibility();
+	TradePossibility(Player* player, std::vector<RentableCard*> cards, int cash, int gojf);
+	Player* player;
+	std::vector<RentableCard*> giveable;
+	int cashGiveable;
+	int gojfGiveable;
+};
+
 struct Auction {
 	Auction(RentableCard* card): card(card){}
 
@@ -62,11 +71,13 @@ struct Auction {
 struct Action {
 	Action();
 	Action(Player* player);
+	Action(Player* player, ActionType type);
+	Action(Player* player, ActionType type, std::variant<Property*,RentableCard*, Player*, TradeOffer, int, TradePossibility> target);
 
 	ActionType type;
 	Player* player;
 
-	std::variant<Property*,RentableCard*, Player*, TradeOffer, int> target;
+	std::variant<Property*,RentableCard*, Player*, TradeOffer, int, TradePossibility> target;
 };
 
 class Game {
@@ -90,7 +101,7 @@ public:
 	Board& getBoard();
 	std::vector<Player>& getPlayers();
 	std::optional<TradeOffer>& getActiveTrade();
-	std::vector<ActionType> getLegalActions(Player* player);
+	std::vector<Action> getLegalActions(Player* player);
 	Player* getActivePlayer();
 	Player* getAuxPlayer();
 	Player* getNextBidder();
@@ -100,6 +111,7 @@ public:
 	int getRandomInt(int min, int max);
 	std::vector<Player*> getStandings();
 	unsigned int getSeed();
+	std::vector<TradePossibility> getTradePossibilities(Player* player);
 
 private:
 	std::vector<Player> players;

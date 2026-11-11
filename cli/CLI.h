@@ -15,4 +15,5 @@ public:
 
 private:
 	Game& game;
+	bool startOfTurn = true;
 };
