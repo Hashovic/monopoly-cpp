@@ -16,3 +16,13 @@ constexpr int MAX_ROUNDS_JAIL = 3;
 constexpr int JAIL_VISITING = 10;
 constexpr int FIRST_RR = 5;
 constexpr int ILLINOIS = 24;
+
+// constexpr int BID_INC1 = 2;
+// constexpr int BID_INC2 = 5;
+// constexpr int BID_INC3 = 10;
+// constexpr int BID_INC4 = 25;
+
+constexpr int BID_INC1 = 20;
+constexpr int BID_INC2 = 50;
+constexpr int BID_INC3 = 100;
+constexpr int BID_INC4 = 250;

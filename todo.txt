@@ -1,3 +1,8 @@
+MAKE bool Game::isLegal(const Action action)
+	(or even ActionResult Game::isLegal(const Action action))
+> DOESN"T MUTATE ANYTHING
+
+
 -> Make runner
 	[] 1. First, keep playTurn but replace each inline prompt+target selection with a call to a controller's decide.
 	The human controller wraps the existing prompt code; a heuristic controller returns a bound action. You now have bots playing, still inside the old loop.

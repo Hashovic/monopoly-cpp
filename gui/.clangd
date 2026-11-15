@@ -1,2 +1,11 @@
 Diagnostics:
   UnusedIncludes: None
+
+# The engine headers live one directory up. These flags are appended to every
+# compile command, so they also win over the -std=c++20 that openFrameworks
+# emits when compile_commands.json is stale.
+CompileFlags:
+  Add:
+    - -I../engine
+    - -I../controllers
+    - -std=c++23

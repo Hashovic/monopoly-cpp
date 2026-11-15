@@ -21,9 +21,8 @@ private:
 	Action buildHouse(Player* player, std::vector<Action> legal);
 	Action sellHouse(Player* player, std::vector<Action> legal);
 	Action buyProp(Player* player, std::vector<Action> legal);
-	Action proposeTrade(Player* proposer, std::vector<Action> legal);
-	int bid(Player* player, Auction* auction);
-	Action auctionTurn(Player* player);
+	Action proposeTrade(Player* proposer, TradeContext context);
+	Action auctionTurn(Player* player, std::vector<Action> legal);
 
 	// ======== Display State ========
 	void displayCard(RentableCard* card);

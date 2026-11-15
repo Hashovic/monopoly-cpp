@@ -3,11 +3,37 @@
 #include "ofAppRunner.h"
 #include "ofEvents.h"
 #include "ofGraphics.h"
+#include "Game.h"
+#include <memory>
+#include "Cards/Other/Community.h"
+#include "Cards/Other/Taxes.h"
+#include "Colors.h"
+#include "ofMathConstants.h"
 
+
+CardInfo::CardInfo(ofVec2f loc, float orientation, CardType type):
+	CardInfo(loc, orientation, type, 255)
+{}
+CardInfo::CardInfo(ofVec2f loc, float orientation, CardType type, ofColor color):
+	loc(loc), orientation(orientation), type(type), color(color)
+{}
 
 //--------------------------------------------------------------
 
 ofApp::ofApp():
+	dice(pixBlockSize, 5, 0.6),
+	session(game),
+	setColors({
+		Colors::Brown,
+		Colors::SkyBlue,
+		Colors::Violet,
+		Colors::Orange,
+		Colors::Red,
+		Colors::Yellow,
+		Colors::Green,
+		Colors::DarkBlue
+	}),
+	modal(setColors),
 	startButton(pixBlockSize, start.x, start.y, 8, 3, "START"),
 	button1(pixBlockSize, start.x, numSubSections+start.y+1, 8, 3, "Hello World!"),
 	button2(pixBlockSize, start.x + 9, numSubSections+start.y+1, 8, 3, "Hello World2!"),
@@ -23,6 +49,7 @@ void ofApp::setup(){
 	font.load("JetBrainsMonoNerdFontMono-Regular.ttf", 16);
 	state = GameState::Start;
 	centerColor.set(255);
+	cardLocations = fillLocations(game.getBoard().cards);
 }
 
 
@@ -47,26 +74,40 @@ void ofApp::draw(){
 		drawGrid();
 		drawBoard();
 		drawCenter();
-		drawPlayer(3, 3, 0.3, {255, 100, 100});
-		drawPlayer(3, 5, 0.3, {255, 200, 100});
-		drawPlayer(6, 3, 0.3, {200, 100, 200});
-		drawPlayer(6, 5, 0.3, {100, 100, 255});
-		ofSetLineWidth(2);
-		button1.draw();
-		button2.draw();
-		button3.draw();
-		button4.draw();
-		button5.draw();
+		drawPlayer(cardLocations[game.getPlayers()[0].getLocation()].loc, 0.3, {255, 100, 100});
+		drawPlayer(cardLocations[5].loc, 0.3, {255, 200, 100});
+		drawPlayer(cardLocations[25].loc, 0.3, {200, 100, 200});
+		drawPlayer(cardLocations[39].loc, 0.3, {100, 100, 255});
+		dice.draw({10,10}, 1+(dice1%6), 1+(dice2%6));
+		// button1.draw();
+		// button2.draw();
+		// button3.draw();
+		// button4.draw();
+		// button5.draw();
+		// modal.draw();
 	}
 	else if(state == GameState::End){
 	}
 }
 
-void ofApp::drawPlayer(float x, float y, float scale, ofColor color){
+int ofApp::checkClick(int mouseX, int mouseY){
+	for(int i = 0; i < cardLocations.size(); i++){
+		float t = cardLocations[i].orientation * PI / 180;
+		ofVec2f otherCorner{
+			(float)(4*cos(t)- 5*sin(t)) + cardLocations[i].loc.x,
+			(float)(5*cos(t) + 4*sin(t)) + cardLocations[i].loc.y
+		};
+		ofRectangle area{cardLocations[i].loc*pixBlockSize, otherCorner*pixBlockSize};
+		if (area.inside(mouseX, mouseY)) return i;
+	}
+	return -1;
+}
+
+void ofApp::drawPlayer(ofVec2f loc, float scale, ofColor color){
 	ofNoFill();
 	ofSetColor(color);
 	ofPushMatrix();
-	ofTranslate(x*pixBlockSize, y*pixBlockSize);
+	ofTranslate(loc.x*pixBlockSize, loc.y*pixBlockSize);
 	ofSetLineWidth(2);
 
 	float scaledPix = pixBlockSize * scale;
@@ -88,14 +129,6 @@ void ofApp::drawPlayer(float x, float y, float scale, ofColor color){
 	ofEndShape();
 	ofDrawCircle(2.5 * scaledPix, 1.75 * scaledPix, 1.5 * scaledPix);
 	ofPopMatrix();
-
-	// ofBeginShape();
-	// ofVertex(0, 155);
-	// ofBezierVertex(0, 35, 100, 35, 100, 155);
-	// ofVertex(0, 155);
-	// ofEndShape();
-	// ofDrawCircle(50, 30, 30);
-	// ofPopMatrix();
 }
 
 void ofApp::drawGrid(){
@@ -118,13 +151,13 @@ void ofApp::drawGrid(){
 
 void ofApp::drawCard(int gridWidth, int gridHeight, ofColor color){
 	ofFill();
-	ofSetColor(color);
+	ofSetColor(255);
 	ofDrawRectangle(0, 0, pixBlockSize * gridWidth, pixBlockSize * gridHeight);
 	ofNoFill();
 	ofSetColor(0);
 	ofDrawRectangle(0, 0, pixBlockSize * gridWidth, pixBlockSize * gridHeight);
 	ofFill();
-	ofSetColor(color-20);
+	ofSetColor(color);
 	ofDrawRectangle(0, 0, pixBlockSize * gridWidth, pixBlockSize * ((float) gridWidth/3));
 	ofNoFill();
 	ofSetColor(0);
@@ -143,33 +176,100 @@ void ofApp::drawPlainCard(int gridWidth, int gridHeight, ofColor color){
 void ofApp::drawCenter(){
 	ofFill();
 	ofSetColor(centerColor);
-	ofDrawRectangle((start.x+5)*pixBlockSize, (start.y+5)*pixBlockSize, pixBlockSize * 27, pixBlockSize * 27);
+	ofDrawRectangle((start.x+5)*pixBlockSize, (start.y+5)*pixBlockSize, pixBlockSize * (numSubSections-1), pixBlockSize * (numSubSections-1));
+}
+
+std::vector<CardInfo> ofApp::fillLocations(const std::array<std::unique_ptr<Card>, NUM_CARDS>& cards){
+	std::vector<CardInfo> locs;
+	ofVec2f cur(start.x, start.y);
+	float angle;
+	int rev = 1;
+	int changeDir = cards.size()/4;
+
+	for(long unsigned int i = 0; i < cards.size(); i++){
+		angle = (int)(i / changeDir)*90.0f;
+		if((i / changeDir) > 1) rev = -1;
+
+		Property* prop = dynamic_cast<Property*>(cards[i].get());
+		Railroad* rail = dynamic_cast<Railroad*>(cards[i].get());
+		Utility* util = dynamic_cast<Utility*>(cards[i].get());
+		Community* comm = dynamic_cast<Community*>(cards[i].get());
+		Taxes* tax = dynamic_cast<Taxes*>(cards[i].get());
+
+		CardType type;
+
+		if(prop != nullptr) type = CardType::Prop;
+		else if(rail != nullptr) type = CardType::Rail;
+		else if(util != nullptr) type = CardType::Util;
+		else if(comm != nullptr) type = CardType::Community;
+		else if(tax != nullptr) type = CardType::Tax;
+		else type = CardType::Corner;
+
+		if(i != 0){
+			if (i % (2*changeDir) == 0) cur.y += -rev*cardDimensions.y;
+			else if (i % (changeDir) == 0) cur.x += rev*cardDimensions.y;
+		}
+
+		if(prop != nullptr) locs.push_back({cur, angle, type, setColors[prop->getColorSetId()]});
+		else locs.push_back({cur, angle, type});
+
+		if(i % (2*changeDir) == 0) cur.x += rev*cardDimensions.y;
+		else if(i % (changeDir) == 0) cur.y += rev*cardDimensions.y;
+		else if((i / changeDir) % 2 == 0) cur.x += rev*cardDimensions.x;
+		else cur.y += rev*cardDimensions.x;
+
+	}
+
+	return locs;
 }
 
 void ofApp::drawBoard(){
 	int inc = 255/10;
-	int width = 4;
-	int height = 5;
 	ofColor color(0, 0, 128);
 	ofColor add(inc, inc, inc);
-	ofPushMatrix();
-	ofTranslate(pixBlockSize*start.x, pixBlockSize*start.y);
-	ofRotateDeg(-90);
-	ofTranslate(-pixBlockSize*height,0);
-	for(int i = 0; i < 4; i++){
-		ofTranslate(pixBlockSize*height, 0);
-		ofRotateDeg(90);
-		drawPlainCard(height, height, color);
-		ofTranslate(pixBlockSize*height, 0);
-		for(int j = 0; j < 9; j++){
-			color += add;
-			if (j==4) drawPlainCard(width, height, color);
-			else drawCard(width, height, color);
-			ofTranslate(pixBlockSize*width, 0);
+	int count = 0;
+	for(long unsigned int i = 0; i < cardLocations.size(); i++){
+		color += add;
+		if(count++ % 10 == 0) color = ofColor(0,0,128);
+		
+		ofPushMatrix();
+		ofTranslate(pixBlockSize * cardLocations[i].loc);
+		ofRotateDeg(cardLocations[i].orientation);
+		switch(cardLocations[i].type){
+			case CardType::Corner: {
+				drawPlainCard(cardDimensions.y, cardDimensions.y, color);
+				break;
+			}
+			case CardType::Prop: {
+				drawCard(cardDimensions.x, cardDimensions.y, cardLocations[i].color);
+				break;
+			}
+			case CardType::Rail: {
+				drawPlainCard(cardDimensions.x, cardDimensions.y, color);
+				break;
+			}
+			case CardType::Community: {
+				drawPlainCard(cardDimensions.x, cardDimensions.y, {0, 255, 255});
+				break;
+			}
+
+			case CardType::Tax: {
+				drawPlainCard(cardDimensions.x, cardDimensions.y, {255, 0, 0});
+				break;
+			}
+			case CardType::Util: {
+				drawPlainCard(cardDimensions.x, cardDimensions.y, {255, 255, 0});
+				break;
+			}
+
+			default: break;
 		}
-		color = ofColor(0, 0, 128);
+		ofPopMatrix();
 	}
-	ofPopMatrix();
+}
+
+ofColor ofApp::getSetColor(int csId){
+	return setColors[csId];
 }
 
 //--------------------------------------------------------------
@@ -199,6 +299,7 @@ void ofApp::mouseDragged(int x, int y, int button){
 
 //--------------------------------------------------------------
 void ofApp::mousePressed(int x, int y, int button){
+	std::cout << "CLICK: " <<  checkClick(mouseX, mouseY) << "\n";
 }
 
 //--------------------------------------------------------------

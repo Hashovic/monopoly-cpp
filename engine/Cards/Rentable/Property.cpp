@@ -94,9 +94,11 @@ std::vector<ActionResult> Property::resolve(Player& player, Game& game){
 		owner != &player &&
 		!isMortgaged
 	) return { player.giveMoneyTo(getRentAmount(game), *owner) };
+	else if(owner == &player){
+		return {{ true, getName() + " is owned by " + player.getName(), true }};
+	}
 
 	return {{
 		true, getName() + " is available for purchase", true
 	}};
 }
-

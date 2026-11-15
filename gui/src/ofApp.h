@@ -1,12 +1,32 @@
 #pragma once
 
+#include "CardModal.h"
 #include "ofMain.h"
+#include "Constants.h"
 #include "Button.h"
+#include "GuiSession.h"
+#include <memory>
+#include "Board.h"
+#include "ofxSvg.h"
+#include "Dice.h"
 
 enum class GameState {
 	Start,
 	Game,
 	End
+};
+
+enum class CardType {
+	Corner, Prop, Community, Rail, Util, Tax
+};
+
+struct CardInfo {
+	CardInfo(ofVec2f loc, float orientation, CardType type);
+	CardInfo(ofVec2f loc, float orientation, CardType type, ofColor color);
+	ofVec2f loc;
+	float orientation;
+	CardType type;
+	ofColor color;
 };
 
 class ofApp : public ofBaseApp{
@@ -38,19 +58,38 @@ public:
 	void drawPlainCard(int gW, int gH, ofColor color);
 	void drawBoard();
 	void drawCenter();
+	std::vector<CardInfo> fillLocations(const std::array<std::unique_ptr<Card>, NUM_CARDS>& cards);
 
 	// ======== Players ========
-	void drawPlayer(float x, float y, float scale, ofColor color = {0, 0, 0});
+	void drawPlayer(ofVec2f loc, float scale, ofColor color = {0, 0, 0});
+
+	// ======== Cards ========
+	int checkClick(int mousex, int mousey);
+
+	// ======== Getters ========
+	ofColor getSetColor(int colorSetId);
+
 
 private:
-	ofVec2f start = {3,3};
+	ofVec2f start {3,3};
+	ofVec2f cardDimensions = {4, 5};
 	int numSubSections = 37;
 	float pixGridSize = 750.0f;
 	float pixBlockSize = pixGridSize/numSubSections;
 	ofTrueTypeFont font;
 	GameState state;
+	Dice dice;
 
 	ofColor centerColor;
+
+	// ======== Engine Connector ========
+	Game game;
+	GuiSession session;
+
+	// ======== Card Info ========
+	std::vector<CardInfo> cardLocations;
+	std::vector<ofColor> setColors;
+	CardModal modal;
 
 	// ======== BUTTONS ======== 
 	Button startButton;
@@ -59,5 +98,9 @@ private:
 	Button button3;
 	Button button4;
 	Button button5;
+	
+	int dice1 = 1;
+	int dice2 = 6;
+	float runTotal = 0;
 
 };

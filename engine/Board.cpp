@@ -127,18 +127,21 @@ Board::Board(std::mt19937& gen):
 std::vector<ActionResult> Board::move(int spaces, Player& player, Game& game){
 	int loc = player.getLocation();
 	loc += spaces;
+	std::vector<ActionResult> ar;
 	std::vector<ActionResult> ar2;
 
 	if(loc >= NUM_CARDS){
 		loc %= NUM_CARDS;
 		player.addMoney(GO_MONEY);
+		ar.push_back({std::format("passed GO and collected {}", GO_MONEY)});
+
 	}
 
 	player.moveTo(loc);
 
-	std::vector<ActionResult> ar = {
+	ar.push_back({
 		std::format("landed on {}", cards[player.getLocation()]->getName())
-	};
+	});
  	ar2 = cards[player.getLocation()]->resolve(player, game);
 
 	ar.insert(ar.end(), ar2.begin(), ar2.end());

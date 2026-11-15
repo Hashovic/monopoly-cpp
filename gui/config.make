@@ -11,6 +11,24 @@
 OF_ROOT = /opt/openFrameworks
 
 ################################################################################
+# MONOPOLY ENGINE
+#   The engine is built as a static library by the root CMake project.
+#   Build it first with: cmake --build ../build --target monopoly_engine
+#   (and monopoly_controllers if the GUI uses bots/controllers).
+#
+#   The engine sources use C++23 (std::format / std::print), so override the
+#   C++20 standard that the openFrameworks makefile selects by default.
+################################################################################
+override PLATFORM_CXXVER = -std=c++23
+
+MONOPOLY_ROOT = $(CURDIR)/..
+PROJECT_CFLAGS += -I$(MONOPOLY_ROOT)/engine
+PROJECT_CFLAGS += -I$(MONOPOLY_ROOT)/controllers
+
+PROJECT_LDFLAGS += -L$(MONOPOLY_ROOT)/build
+PROJECT_LDFLAGS += -lmonopoly_controllers -lmonopoly_engine
+
+################################################################################
 # PROJECT ROOT
 #   The location of the project - a starting place for searching for files
 #       (default) PROJECT_ROOT = . (this directory)

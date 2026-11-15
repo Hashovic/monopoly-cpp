@@ -1,0 +1,4 @@
+When I click on rentable card I want to activate modal
+	> If I click on the same one I want to deactivate
+	> If I click on a different one, I want to update
+	> If I don't click on any deactivate
