@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CardInfo.h"
 #include "CardModal.h"
 #include "ofMain.h"
 #include "Constants.h"
@@ -16,18 +17,7 @@ enum class GameState {
 	End
 };
 
-enum class CardType {
-	Corner, Prop, Community, Rail, Util, Tax
-};
 
-struct CardInfo {
-	CardInfo(ofVec2f loc, float orientation, CardType type);
-	CardInfo(ofVec2f loc, float orientation, CardType type, ofColor color);
-	ofVec2f loc;
-	float orientation;
-	CardType type;
-	ofColor color;
-};
 
 class ofApp : public ofBaseApp{
 public:
@@ -89,15 +79,14 @@ private:
 	// ======== Card Info ========
 	std::vector<CardInfo> cardLocations;
 	std::vector<ofColor> setColors;
+	ofVec2f getOtherCorner(CardInfo info);
 	CardModal modal;
+	ofVec2f modalDim;
+	int activeModalIndex = -1;
 
 	// ======== BUTTONS ======== 
 	Button startButton;
-	Button button1;
-	Button button2;
-	Button button3;
-	Button button4;
-	Button button5;
+	// Button button1;
 	
 	int dice1 = 1;
 	int dice2 = 6;

@@ -78,6 +78,7 @@ public:
 	CardModal(std::vector<ofColor> colors);
 	void draw();
 	void update(RentableCard* card);
+	ofVec2f getDimensions();
 	void disable();
 
 private:
@@ -92,5 +93,6 @@ private:
 	RentableCard* card;
 	std::unique_ptr<CardState> state;
 	bool isDisabled = true;
+	int width = 250; 
 	int totalHeight = 0;
 };

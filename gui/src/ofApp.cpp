@@ -10,16 +10,7 @@
 #include "Colors.h"
 #include "ofMathConstants.h"
 
-
-CardInfo::CardInfo(ofVec2f loc, float orientation, CardType type):
-	CardInfo(loc, orientation, type, 255)
-{}
-CardInfo::CardInfo(ofVec2f loc, float orientation, CardType type, ofColor color):
-	loc(loc), orientation(orientation), type(type), color(color)
-{}
-
 //--------------------------------------------------------------
-
 ofApp::ofApp():
 	dice(pixBlockSize, 5, 0.6),
 	session(game),
@@ -34,12 +25,8 @@ ofApp::ofApp():
 		Colors::DarkBlue
 	}),
 	modal(setColors),
-	startButton(pixBlockSize, start.x, start.y, 8, 3, "START"),
-	button1(pixBlockSize, start.x, numSubSections+start.y+1, 8, 3, "Hello World!"),
-	button2(pixBlockSize, start.x + 9, numSubSections+start.y+1, 8, 3, "Hello World2!"),
-	button3(pixBlockSize, start.x + 18, numSubSections+start.y+1, 8, 3, "Hello World3!"),
-	button4(pixBlockSize, start.x + 27, numSubSections+start.y+1, 8, 3, "Hello World4!"),
-	button5(pixBlockSize, start.x + 36, numSubSections+start.y+1, 8, 3, "Hello World5!")
+	startButton(pixBlockSize, start.x, start.y, 8, 3, "START")
+	// button1(pixBlockSize, start.x, numSubSections+start.y+1, 8, 3, "Hello World!")
 {}
 
 //--------------------------------------------------------------
@@ -80,11 +67,30 @@ void ofApp::draw(){
 		drawPlayer(cardLocations[39].loc, 0.3, {100, 100, 255});
 		dice.draw({10,10}, 1+(dice1%6), 1+(dice2%6));
 		// button1.draw();
-		// button2.draw();
-		// button3.draw();
-		// button4.draw();
-		// button5.draw();
-		// modal.draw();
+		if(activeModalIndex > 0){
+			ofPushMatrix();
+			CardInfo info = cardLocations[activeModalIndex];
+			float angle = info.orientation * PI / 180;
+			ofVec2f opp = getOtherCorner(info) * pixBlockSize;
+			float h_extra = 0;
+			float w_extra = 0;
+			if(info.orientation > 45 && info.orientation < 225){
+				h_extra = modalDim.y;
+				w_extra = modalDim.x;
+			}
+			ofVec2f modalLoc{
+				opp.x - (float) cos(angle)*(cardDimensions.x*pixBlockSize/2 + modalDim.x/2) - w_extra,
+				opp.y + (float) sin(angle)*(-cardDimensions.x*pixBlockSize/2 + modalDim.y/2) - h_extra 
+			};
+
+			if(modalLoc.y + modalDim.y > ofGetWindowHeight()) modalLoc.y = ofGetWindowHeight() - modalDim.y;
+			if(modalLoc.y < 0) modalLoc.y = 0;
+
+			ofTranslate(modalLoc);
+			modal.draw();
+			modalDim = modal.getDimensions();
+			ofPopMatrix();
+		}
 	}
 	else if(state == GameState::End){
 	}
@@ -92,15 +98,19 @@ void ofApp::draw(){
 
 int ofApp::checkClick(int mouseX, int mouseY){
 	for(int i = 0; i < cardLocations.size(); i++){
-		float t = cardLocations[i].orientation * PI / 180;
-		ofVec2f otherCorner{
-			(float)(4*cos(t)- 5*sin(t)) + cardLocations[i].loc.x,
-			(float)(5*cos(t) + 4*sin(t)) + cardLocations[i].loc.y
-		};
+		ofVec2f otherCorner = getOtherCorner(cardLocations[i]);
 		ofRectangle area{cardLocations[i].loc*pixBlockSize, otherCorner*pixBlockSize};
 		if (area.inside(mouseX, mouseY)) return i;
 	}
 	return -1;
+}
+
+ofVec2f ofApp::getOtherCorner(CardInfo info){
+	float t = info.orientation * PI / 180;
+	return {
+		(float)(cardDimensions.x*cos(t)- cardDimensions.y*sin(t)) + info.loc.x,
+		(float)(cardDimensions.y*cos(t) + cardDimensions.x*sin(t)) + info.loc.y
+	};
 }
 
 void ofApp::drawPlayer(ofVec2f loc, float scale, ofColor color){
@@ -176,7 +186,7 @@ void ofApp::drawPlainCard(int gridWidth, int gridHeight, ofColor color){
 void ofApp::drawCenter(){
 	ofFill();
 	ofSetColor(centerColor);
-	ofDrawRectangle((start.x+5)*pixBlockSize, (start.y+5)*pixBlockSize, pixBlockSize * (numSubSections-1), pixBlockSize * (numSubSections-1));
+	ofDrawRectangle((start.x+cardDimensions.y)*pixBlockSize, (start.y+cardDimensions.y)*pixBlockSize, pixBlockSize * (numSubSections-1), pixBlockSize * (numSubSections-1));
 }
 
 std::vector<CardInfo> ofApp::fillLocations(const std::array<std::unique_ptr<Card>, NUM_CARDS>& cards){
@@ -299,17 +309,31 @@ void ofApp::mouseDragged(int x, int y, int button){
 
 //--------------------------------------------------------------
 void ofApp::mousePressed(int x, int y, int button){
-	std::cout << "CLICK: " <<  checkClick(mouseX, mouseY) << "\n";
 }
 
 //--------------------------------------------------------------
 void ofApp::mouseReleased(int x, int y, int button){
+	if(button == OF_MOUSE_BUTTON_1 && state == GameState::Game){
+		int clickIndex = checkClick(mouseX, mouseY);
+		if(clickIndex != activeModalIndex && clickIndex >= 0){
+			activeModalIndex = clickIndex;
+			RentableCard* card = dynamic_cast<RentableCard*>(game.getBoard().cards[activeModalIndex].get());
+			if(card != nullptr) {
+				modal.update(card);
+				modalDim = modal.getDimensions();
+			}
+			else{
+				modal.disable();
+				activeModalIndex = -1;
+			}
+		} else {
+			modal.disable();
+			activeModalIndex = -1;
+		}
+		std::cout << "CLICK: " << activeModalIndex << "\n";
+	}
 	if(button == OF_MOUSE_BUTTON_1 && startButton.isClicked()) state = GameState::Game;
-	if(button == OF_MOUSE_BUTTON_1 && button1.isClicked()) centerColor.set(0,0,0);
-	if(button == OF_MOUSE_BUTTON_1 && button2.isClicked()) centerColor.set(0,0,255);
-	if(button == OF_MOUSE_BUTTON_1 && button3.isClicked()) centerColor.set(0,255,0);
-	if(button == OF_MOUSE_BUTTON_1 && button4.isClicked()) centerColor.set(0,255,255);
-	if(button == OF_MOUSE_BUTTON_1 && button5.isClicked()) centerColor.set(255,0,0);
+	// if(button == OF_MOUSE_BUTTON_1 && button1.isClicked()) centerColor.set(0,0,0);
 }
 
 //--------------------------------------------------------------

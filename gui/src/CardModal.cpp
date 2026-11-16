@@ -145,9 +145,6 @@ void CardModal::draw(){
 		};
 		
 
-		ofPushMatrix();
-		ofTranslate(100,100);
-		float width = 250;
 		float runHeight = 0;
 		int paddingLeft = 10;
 		int paddingRight = 10;
@@ -271,7 +268,6 @@ void CardModal::draw(){
 		}
 
 		runHeight += 10;
-		ofPopMatrix();
 		totalHeight = runHeight;
 	}
 }
@@ -279,4 +275,8 @@ void CardModal::disable(){
 	state = nullptr;
 	isDisabled = true;
 	totalHeight = 0;
+}
+
+ofVec2f CardModal::getDimensions(){
+	return {(float)width, (float)totalHeight};
 }
