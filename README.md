@@ -48,14 +48,18 @@ play a lot slower as I need to stream output to the console.
 The CLI class simply chooses the active player, assigns the proper controller to the player and then allows the player to play a turn. At the end of each turn, it outputs the player's actions in the
 console. A sample of the output is shown below:
 
-// INCLUDE OUTPUT OF MONOPOLY CLI
+<p align="center">
+  <img src="sample_cli_output.png" alt="image of some console output" width="600"/>
+</p>
 
 ### Controllers
 You can choose from either human controllers or heuristic controllers for the players of CLI. Currently, I have it set up so that there is one human player and three heuristic players.
 
-The human controller prompts for an input looks like this:
+The human controller prompts for an input like this:
 
-// INCLUDE IMAGE OF PROMPT
+<p align="center">
+  <img src="sample_cli_prompt.png" alt="image of cli prompt" width="80%"/>
+</p>
 
 The human behind the controller than chooses one of the actions available and plays through their turns until they choose to end their turn. This can change as the legal actions available to you change.
 The heuristic controller doesn't need external input so it simply
@@ -72,7 +76,9 @@ As mentioned above, the `Runner` may be used in the future to implement the head
 The GUI is still in the early stages of development. Currently I am able to get some of the state of the board and show all the information on any card you click. Here is a snapshot of the current
 progress:
 
-// INSERT IMAGE OF GUI
+<p align="center">
+  <img src="sample_gui_output.png" alt="image of the GUI output" width="600"/>
+</p>
 
 ## Conclusion
 
